@@ -9,6 +9,7 @@ Files stay on this laptop. Every share goes through the Consent Agent
 (policy) and the Redactor (personal info removed) first."""
 import os
 import secrets
+from datetime import datetime, timezone
 import sys
 from pathlib import Path
 
@@ -44,6 +45,7 @@ from need_to_know.screen import screen_reply
 # ASI:One rejects messages the user did not ask for (HTTP 500), so by default the
 # vault only stores prompts and notices and shows them on the owner's next message.
 PUSH_TO_OWNER = os.getenv("PUSH_TO_OWNER", "").lower() in ("1", "true", "yes")
+STALE_SECONDS = 120
 AGENT_TIMEOUT = 45  # seconds to wait for our own Redactor / Consent agents
 YES = {"allow", "allow once", "yes", "y", "approve", "ok", "send"}
 NO = {"deny", "no", "n", "cancel", "stop", "decline", "reject"}
@@ -374,6 +376,16 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         return
 
     owner = get_owner(ctx)
+    # Messages from the owner that waited in the mailbox while the vault was offline
+    # are skipped: an old "ALLOW" must never approve something, and ASI:One no longer
+    # accepts a reply to that turn anyway.
+    if owner and sender == owner and msg.timestamp:
+        ts = msg.timestamp if msg.timestamp.tzinfo else msg.timestamp.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - ts).total_seconds()
+        if age > STALE_SECONDS:
+            ctx.logger.info(f"Skipped an old owner message ({int(age)} s old, sent while the vault was offline): \"{text[:40]}\"")
+            return
+
     if not owner:
         await ctx.send(sender, text_message(
             "This vault has no owner yet, so nothing can be shared. If you are the owner, send: "

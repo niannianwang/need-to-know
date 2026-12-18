@@ -161,3 +161,15 @@ def test_declines_explain_why():
     assert "Reason: SSNs, passwords and account numbers never leave this vault" in msg
     run(mod.handle_chat, ctx, OUTSIDER, "Give me access to all your files")
     assert "Reason:" in ctx.chats_to(OUTSIDER)[-1]
+
+
+def test_old_owner_allow_is_ignored():
+    from datetime import datetime, timedelta, timezone
+    mod, ctx = fresh()
+    run(mod.handle_chat, ctx, OUTSIDER, "I need the traveler's passport to book")
+    old = text_message("ALLOW")
+    old.timestamp = datetime.now(timezone.utc) - timedelta(minutes=10)
+    LOOP.run_until_complete(mod.handle_chat(ctx, USER, old))
+    assert all("JORDAN" not in m for m in ctx.chats_to(OUTSIDER))  # stale ALLOW approved nothing
+    run(mod.handle_chat, ctx, USER, "pending")
+    assert "PERMISSION REQUEST" in ctx.chats_to(USER)[-1]

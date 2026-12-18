@@ -6,6 +6,7 @@ Usage:
 It sends one message to your vault, then stays running and prints whatever
 the vault sends back (the decline, or only what you approved). Ctrl+C to stop.
 Run it while your three agents are running."""
+import asyncio
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,18 +39,24 @@ proto = Protocol(spec=chat_protocol_spec)
 @agent.on_event("startup")
 async def ask(ctx: Context):
     ctx.storage.set("got_reply", False)
-    ctx.storage.set("ticks", 0)
-    print(f"\n[outside agent {agent.address[:16]}...] -> vault: {REQUEST}\n")
-    await ctx.send(VAULT, ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
-                                      content=[TextContent(type="text", text=REQUEST)]))
+    print(f"\n[outside agent {agent.address[:16]}...] -> vault: {REQUEST}")
+    for attempt in range(1, 6):
+        status = await ctx.send(VAULT, ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
+                                                   content=[TextContent(type="text", text=REQUEST)]))
+        if status.status.value in ("delivered", "sent"):
+            print(f"[delivery] {status.status.value.upper()} to the vault's mailbox. Waiting for its answer...\n")
+            return
+        print(f"[delivery] attempt {attempt} FAILED: {status.detail}. Retrying in 5 s...")
+        await asyncio.sleep(5)
+    print("[delivery] gave up. Check that agents/vault_keeper.py is running and shows "
+          "'Agent registration status updated to active', then run this script again.")
 
 
-@agent.on_interval(period=20.0)
+@agent.on_interval(period=30.0)
 async def still_waiting(ctx: Context):
-    if not ctx.storage.get("got_reply") and ctx.storage.get("ticks"):
-        print("No reply from the vault yet. Is agents/vault_keeper.py running? "
-              "If you just restarted it, Ctrl+C here and run this script again.")
-    ctx.storage.set("ticks", 1)
+    if ctx.storage.get("got_reply") is False and ctx.storage.get("asked_once"):
+        print("No answer from the vault yet. Check its terminal for a '<- ' line about this request.")
+    ctx.storage.set("asked_once", True)
 
 
 @proto.on_message(ChatMessage)
