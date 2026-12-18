@@ -41,6 +41,9 @@ from need_to_know.models import (
 )
 from need_to_know.screen import screen_reply
 
+# ASI:One rejects messages the user did not ask for (HTTP 500), so by default the
+# vault only stores prompts and notices and shows them on the owner's next message.
+PUSH_TO_OWNER = os.getenv("PUSH_TO_OWNER", "").lower() in ("1", "true", "yes")
 AGENT_TIMEOUT = 45  # seconds to wait for our own Redactor / Consent agents
 YES = {"allow", "allow once", "yes", "y", "approve", "ok", "send"}
 NO = {"deny", "no", "n", "cancel", "stop", "decline", "reject"}
@@ -116,7 +119,8 @@ async def notify_owner(ctx: Context, owner: str, text: str) -> None:
     """Try to push a notice now, and also keep it so it shows on the owner's next message
     (ASI:One does not always accept messages the user did not ask for)."""
     ctx.storage.set("notices", get_list(ctx, "notices") + [text])
-    await ctx.send(owner, text_message(text))
+    if PUSH_TO_OWNER:
+        await ctx.send(owner, text_message(text))
 
 
 def label_for(address: str) -> str:
@@ -243,10 +247,9 @@ async def handle_outside(ctx: Context, sender: str, text: str):
     ctx.storage.set("inbox", inbox)
     await ctx.send(sender, text_message("Your request was sent to the vault owner for approval. "
                                         "You will receive only what they approve."))
-    if len(inbox) == 1:
-        await ctx.send(owner, text_message(prompt_text(item)))
-    else:
-        await ctx.send(owner, text_message(f"New request from **{label}** added. You have {len(inbox)} waiting. Say **pending** to see the current one."))
+    ctx.logger.info(f"New request from {label} for {asked_for}; {len(inbox)} waiting for the owner")
+    if PUSH_TO_OWNER:
+        await ctx.send(owner, text_message(prompt_text(item, len(inbox))))
 
 
 # ---------- messages from the owner ----------
