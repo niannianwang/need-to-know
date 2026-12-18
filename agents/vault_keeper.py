@@ -112,6 +112,13 @@ def get_dict(ctx: Context, key: str) -> dict:
     return ctx.storage.get(key) or {}
 
 
+async def notify_owner(ctx: Context, owner: str, text: str) -> None:
+    """Try to push a notice now, and also keep it so it shows on the owner's next message
+    (ASI:One does not always accept messages the user did not ask for)."""
+    ctx.storage.set("notices", get_list(ctx, "notices") + [text])
+    await ctx.send(owner, text_message(text))
+
+
 def label_for(address: str) -> str:
     if address in AGENT_NAMES:
         return AGENT_NAMES[address]
@@ -214,9 +221,9 @@ async def handle_outside(ctx: Context, sender: str, text: str):
             await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
         await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
         if owner:
-            await ctx.send(owner, text_message(
+            await notify_owner(ctx, owner,
                 f"**Blocked automatically**\n\n- **Who:** {label}\n- **Asked for:** {asked_for}\n"
-                f"- **Reason:** {reason}\n\nNothing was shared. You did not need to do anything."))
+                f"- **Reason:** {reason}\n\nNothing was shared. You did not need to do anything.")
         return
 
     if not owner:
@@ -227,7 +234,7 @@ async def handle_outside(ctx: Context, sender: str, text: str):
     if item is None:
         await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
         await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
-        await ctx.send(owner, text_message(f"**Blocked automatically:** {label} asked for {asked_for}. {blocked}"))
+        await notify_owner(ctx, owner, f"**Blocked automatically:** {label} asked for {asked_for}. {blocked}")
         return
 
     # Asking for data is what a request is, so that flag adds nothing here.
@@ -365,6 +372,10 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         return
 
     reply = await handle_owner(ctx, owner, text)
+    notices = get_list(ctx, "notices")
+    if notices:
+        ctx.storage.set("notices", [])
+        reply = "\n\n---\n\n".join(notices) + "\n\n---\n\n" + reply
     waiting = len(get_list(ctx, "inbox"))
     if waiting and "PERMISSION REQUEST" not in reply:
         reply += f"\n\n---\n\n_You have {waiting} request(s) from other agents waiting. Say **pending** to review._"

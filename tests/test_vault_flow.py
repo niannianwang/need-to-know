@@ -146,4 +146,7 @@ def test_outside_agent_overreach_is_blocked_without_asking():
     assert "declined" in ctx.chats_to(OUTSIDER)[-1]
     assert "Blocked automatically" in ctx.chats_to(USER)[-1]
     run(mod.handle_chat, ctx, USER, "pending")
-    assert ctx.chats_to(USER)[-1] == "No requests waiting."
+    reply = ctx.chats_to(USER)[-1]
+    assert reply.startswith("**Blocked automatically**") and reply.endswith("No requests waiting.")
+    run(mod.handle_chat, ctx, USER, "pending")
+    assert ctx.chats_to(USER)[-1] == "No requests waiting."  # notice shown only once
