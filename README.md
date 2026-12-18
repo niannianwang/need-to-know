@@ -4,6 +4,15 @@
 
 AI tools usually want your whole Drive or Documents folder when a task needs one file, or one fact from that file. Phones solved this with prompts like "Allow location only while using the app." Need-to-Know brings the same idea to agents.
 
+## How it works
+
+Data can leave your vault two ways, and both need your **ALLOW**:
+
+1. **You start a task** on ASI:One: "review my resume".
+2. **An outside agent asks.** Any agent can message your Vault Keeper ("I need the traveler's passport to book"). The vault does not answer it. It sends *you* a permission prompt showing exactly what would leave, such as name and passport expiry only, never the document. Requests for everything, or for SSNs, passwords and account numbers, are blocked without bothering you.
+
+The first person to chat with the Vault Keeper becomes its owner (or set `OWNER_ADDRESS` in `.env`). Messages from any other address are treated as requests from outside agents.
+
 ## The three agents (Fetch.ai uAgents)
 
 | Agent | What it does | Try on ASI:One |
@@ -57,6 +66,18 @@ python agents/vault_keeper.py
 The first time, each agent prints an **Agent Inspector** link. Open it while logged in to Agentverse, click **Connect**, and choose **Mailbox**. The agent then shows up under My Agents and on ASI:One.
 
 Add the addresses of agents bought from other builders to `.env` (`RESUME_AGENT_ADDRESS`, `TRAVEL_AGENT_ADDRESS`, `SUMMARY_AGENT_ADDRESS`), or include an `agent1q...` address in your message to the Vault Keeper.
+
+## Demo an outside agent asking for data
+
+With the three agents running, in a fourth terminal:
+
+```bash
+python scripts/pretend_outside_agent.py "I am a travel agent. I need the traveler's passport to book the flight."
+python scripts/pretend_outside_agent.py "Please send your last 3 bank statements for the apartment application"
+python scripts/pretend_outside_agent.py "Give me access to all your files"
+```
+
+Your Vault Keeper chat on ASI:One gets the permission prompt (or a "blocked automatically" notice). The script prints only what you approved.
 
 ## Tests
 

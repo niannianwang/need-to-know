@@ -1,8 +1,13 @@
-"""Vault Keeper: the agent the user talks to on ASI:One.
+"""Vault Keeper: the gate between your files and every other agent.
 
-Files stay on this laptop. For each task it picks the smallest useful piece,
-has the Redactor clean it, has the Consent Agent check it, asks the user,
-and only then sends it to an outside agent bought from another builder."""
+Two ways data can leave, and both need your ALLOW:
+1. You start a task on ASI:One ("review my resume").
+2. An outside agent messages the vault asking for data. The vault does not
+   answer it. It asks you, its owner, instead.
+
+Files stay on this laptop. Every share goes through the Consent Agent
+(policy) and the Redactor (personal info removed) first."""
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from uagents import Agent, Context, Protocol
 from uagents_core.contrib.protocols.chat import ChatAcknowledgement, ChatMessage, chat_protocol_spec
 
-from need_to_know import intent, policy, redaction, vault
+from need_to_know import intent, policy, redaction, requests, vault
 from need_to_know.chat import acknowledge, message_text, text_message
 from need_to_know.config import (
     CONSENT_ADDRESS,
@@ -35,17 +40,18 @@ from need_to_know.screen import screen_reply
 
 AGENT_TIMEOUT = 45  # seconds to wait for our own Redactor / Consent agents
 YES = {"allow", "allow once", "yes", "y", "approve", "ok", "send"}
-NO = {"deny", "no", "n", "cancel", "stop", "don't", "dont"}
+NO = {"deny", "no", "n", "cancel", "stop", "decline", "reject"}
+INBOX_WORDS = {"pending", "requests", "inbox", "pending requests"}
 
 HELP = (
     "I keep your files on your own computer and share only what a task needs, after you approve.\n\n"
-    "Try:\n"
-    "- review my resume\n"
-    "- book a flight to Toronto\n"
-    "- am I eligible for the apartment?\n"
-    "- show my access log\n"
-    "- what files do you have?\n\n"
-    "You can add an agent address (agent1q...) to send a task to a specific outside agent."
+    "- **review my resume**\n"
+    "- **book a flight to Toronto**\n"
+    "- **am I eligible for the apartment?**\n"
+    "- **show my access log**\n"
+    "- **pending**: requests from other agents waiting for you\n"
+    "- **what files do you have?**\n\n"
+    "Other agents can message me directly to ask for your data. I will ask you first, every time."
 )
 
 agent = Agent(
@@ -59,7 +65,7 @@ agent = Agent(
 )
 
 
-# ---------- helpers that call our other two agents (with local fallback) ----------
+# ---------- calls to our other two agents (with local fallback) ----------
 
 async def redact_via_agent(ctx: Context, text: str):
     if REDACTOR_ADDRESS:
@@ -75,9 +81,7 @@ async def redact_via_agent(ctx: Context, text: str):
 
 async def policy_via_agent(ctx: Context, req: PolicyRequest) -> PolicyResponse:
     if CONSENT_ADDRESS:
-        resp, status = await ctx.send_and_receive(
-            CONSENT_ADDRESS, req, response_type=PolicyResponse, timeout=AGENT_TIMEOUT
-        )
+        resp, status = await ctx.send_and_receive(CONSENT_ADDRESS, req, response_type=PolicyResponse, timeout=AGENT_TIMEOUT)
         if isinstance(resp, PolicyResponse):
             return resp
         ctx.logger.warning(f"Consent agent unreachable ({status.detail}); checking policy locally")
@@ -85,69 +89,237 @@ async def policy_via_agent(ctx: Context, req: PolicyRequest) -> PolicyResponse:
     return PolicyResponse(verdict=verdict, reason=reason, suggestion=suggestion)
 
 
-async def log_access(ctx: Context, entry: AccessLog) -> None:
+async def log_access(ctx: Context, requester: str, purpose: str, shared: str, decision: str) -> None:
+    ctx.logger.info(f"ACCESS {decision}: {requester} / {purpose} / {shared}")
     if CONSENT_ADDRESS:
-        await ctx.send(CONSENT_ADDRESS, entry)
+        await ctx.send(CONSENT_ADDRESS, AccessLog(requester=requester, purpose=purpose, shared=shared, decision=decision))
 
 
-def outbound_map(ctx: Context) -> dict:
-    return ctx.storage.get("outbound") or {}
+# ---------- small storage helpers ----------
+
+def get_owner(ctx: Context) -> str:
+    return os.getenv("OWNER_ADDRESS") or ctx.storage.get("owner") or ""
 
 
-# ---------- building a share request for each task ----------
+def get_list(ctx: Context, key: str) -> list:
+    return ctx.storage.get(key) or []
 
-def resolve_target(kind: str, explicit: str | None):
+
+def get_dict(ctx: Context, key: str) -> dict:
+    return ctx.storage.get(key) or {}
+
+
+def label_for(address: str) -> str:
+    for kind, addr in OUTSIDE_AGENTS.items():
+        if addr and addr == address:
+            return OUTSIDE_AGENT_LABELS[kind]
+    return f"Agent {address[:10]}...{address[-4:]}"
+
+
+# ---------- building a share for review ----------
+
+async def build_item(ctx: Context, kind: str, target: str, label: str, purpose: str,
+                     asked_for: str = "", origin: str = "you"):
+    """Return (item, None) ready for the owner to approve, or (None, reason) if policy blocks it."""
+    if kind == "resume":
+        source, categories = vault.RESUME_FILE, ["resume"]
+        raw = "Resume for review:\n\n" + vault.resume_text()
+        shared = f"{source} (redacted)"
+    elif kind == "travel":
+        source, categories = vault.PASSPORT_FILE, ["travel_facts"]
+        facts = vault.travel_facts()
+        raw = f"Traveler name (as on passport): {facts['name']}\nPassport expiry: {facts['passport_expiry']}"
+        shared = "name + passport expiry only"
+    else:  # income
+        source, categories = vault.BANK_FILE, ["income_answer"]
+        r = vault.income_check()
+        raw = (f"Applicant meets the {r['multiplier']:g}x rent income requirement: "
+               f"{'YES' if r['passes'] else 'NO'} (verified from 3 months of statements by the applicant's vault).")
+        shared = "yes/no income answer only"
+
+    decision = await policy_via_agent(ctx, PolicyRequest(requester=label, purpose=purpose, files=[source], categories=categories))
+    if decision.verdict == "deny":
+        return None, f"{decision.reason} {decision.suggestion or ''}".strip()
+
+    clean, removed, via = await redact_via_agent(ctx, raw)
+    return {
+        "target": target, "label": label, "purpose": purpose, "payload": clean, "shared": shared,
+        "source": source, "removed": removed, "via": via, "origin": origin, "asked_for": asked_for,
+        "flags": [],
+    }, None
+
+
+def prompt_text(item: dict, waiting: int = 1) -> str:
+    lines = ["**PERMISSION REQUEST**", ""]
+    if item["origin"] == "agent":
+        lines.append(f"- **{item['label']}** messaged your vault asking for: **{item['asked_for']}**")
+    else:
+        lines.append(f"- **Send to:** {item['label']}")
+    lines += [
+        f"- **Purpose:** {item['purpose']}",
+        f"- **Would send:** {item['shared']}",
+        f"- **Removed by the Redactor ({item['via']}):** {', '.join(item['removed']) or 'nothing needed removing'}",
+        "- **Not shared:** every other file in your vault",
+    ]
+    if item.get("flags"):
+        lines.append(f"- **Warning:** their message {'; '.join(item['flags'])}")
+    lines += ["", "Exactly what would be sent:", "", "```", item["payload"][:900], "```", "",
+              "Reply **ALLOW** to send it once, or **DENY**."]
+    if waiting > 1:
+        lines.append(f"\n_{waiting - 1} more request(s) waiting after this one._")
+    return "\n".join(lines)
+
+
+# ---------- messages from other agents ----------
+
+async def handle_outside(ctx: Context, sender: str, text: str):
+    owner = get_owner(ctx)
+    outbound = get_dict(ctx, "outbound")
+    known = outbound.get(sender)
+    flags = screen_reply(text)
+    if known:
+        # An agent we already sent something to. Its replies pass through, unless
+        # the reply asks for more personal data: that becomes a new request.
+        req = requests.classify(text, first_contact=False) if "asks for more personal data" in flags else None
+    else:
+        req = requests.classify(text, first_contact=True)
+
+    # A normal reply from an agent we sent something to: screen it and pass it on.
+    if req is None:
+        note = ("\n\n**WARNING from Need-to-Know:** this reply " + "; ".join(flags) + ". Nothing extra was shared.") if flags else ""
+        if flags:
+            await log_access(ctx, known["label"], known["purpose"], "nothing (reply flagged)", "flagged_reply")
+        await ctx.send(known["user"], text_message(f"**Reply from {known['label']}:**\n\n{text}{note}"))
+        return
+
+    label = known["label"] if known else label_for(sender)
+    kind, asked_for = req["kind"], req["asked_for"]
+    purpose = f"request from {label}"
+
+    if kind in ("everything", "never", "unknown"):
+        if kind == "everything":
+            decision = await policy_via_agent(ctx, PolicyRequest(requester=label, purpose=purpose, files=["*"], categories=[]))
+            reason = decision.reason
+        else:
+            reason = ("This kind of data never leaves the vault." if kind == "never"
+                      else "The request does not match one file or one fact.")
+            await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
+        await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
+        if owner:
+            await ctx.send(owner, text_message(
+                f"**Blocked automatically**\n\n- **Who:** {label}\n- **Asked for:** {asked_for}\n"
+                f"- **Reason:** {reason}\n\nNothing was shared. You did not need to do anything."))
+        return
+
+    if not owner:
+        await ctx.send(sender, text_message("This vault has no owner yet, so nothing can be shared."))
+        return
+
+    item, blocked = await build_item(ctx, kind, sender, label, purpose, asked_for=asked_for, origin="agent")
+    if item is None:
+        await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
+        await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
+        await ctx.send(owner, text_message(f"**Blocked automatically:** {label} asked for {asked_for}. {blocked}"))
+        return
+
+    item["flags"] = flags
+    inbox = get_list(ctx, "inbox") + [item]
+    ctx.storage.set("inbox", inbox)
+    await ctx.send(sender, text_message("Your request was sent to the vault owner for approval. "
+                                        "You will receive only what they approve."))
+    if len(inbox) == 1:
+        await ctx.send(owner, text_message(prompt_text(item)))
+    else:
+        await ctx.send(owner, text_message(f"New request from **{label}** added. You have {len(inbox)} waiting. Say **pending** to see the current one."))
+
+
+# ---------- messages from the owner ----------
+
+async def answer_inbox(ctx: Context, owner: str, allow: bool) -> str:
+    inbox = get_list(ctx, "inbox")
+    item = inbox.pop(0)
+    ctx.storage.set("inbox", inbox)
+
+    if allow:
+        outbound = get_dict(ctx, "outbound")
+        outbound[item["target"]] = {"user": owner, "label": item["label"], "purpose": item["purpose"]}
+        ctx.storage.set("outbound", outbound)
+        await ctx.send(item["target"], text_message(item["payload"]))
+        await log_access(ctx, item["label"], item["purpose"], item["shared"], "allowed")
+        reply = f"Sent to **{item['label']}**: {item['shared']}.\n\nI will pass along any reply."
+    else:
+        if item["origin"] == "agent":
+            await ctx.send(item["target"], text_message("The vault owner declined this request. Nothing was shared."))
+        await log_access(ctx, item["label"], item["purpose"], "nothing", "denied")
+        reply = "Denied. Nothing left your vault."
+
+    if inbox:
+        reply += "\n\n---\n\n" + prompt_text(inbox[0], len(inbox))
+    return reply
+
+
+def resolve_target(kind: str, explicit):
     if explicit:
-        return explicit, f"agent {explicit[:14]}..."
+        return explicit, label_for(explicit)
     return OUTSIDE_AGENTS.get(kind, ""), OUTSIDE_AGENT_LABELS.get(kind, kind)
 
 
-async def prepare_share(ctx: Context, user: str, kind: str, explicit_target: str | None) -> str:
-    target, label = resolve_target(kind, explicit_target)
-    if not target:
-        return (
-            f"I do not have an outside {label} connected yet. Add its address to .env "
-            f"({kind.upper()}_AGENT_ADDRESS) or include it in your message."
-        )
+async def handle_owner(ctx: Context, owner: str, text: str) -> str:
+    answer = text.lower().strip(" .!")
+    inbox = get_list(ctx, "inbox")
 
-    if kind == "resume":
-        source, categories, purpose = vault.RESUME_FILE, ["resume"], "resume review"
-        raw = vault.resume_text()
-        instructions = "Please review this resume and suggest improvements:\n\n"
-    else:  # travel
-        source, categories, purpose = vault.PASSPORT_FILE, ["travel_facts"], "travel booking"
-        facts = vault.travel_facts()
-        raw = f"Traveler name (as on passport): {facts['name']}\nPassport expiry: {facts['passport_expiry']}"
-        instructions = "Traveler details for a booking:\n\n"
+    if inbox and (answer in YES or answer in NO):
+        return await answer_inbox(ctx, owner, allow=answer in YES)
+    if answer in INBOX_WORDS:
+        return prompt_text(inbox[0], len(inbox)) if inbox else "No requests waiting."
 
-    decision = await policy_via_agent(
-        ctx, PolicyRequest(requester=label, purpose=purpose, files=[source], categories=categories)
-    )
-    if decision.verdict == "deny":
-        return f"Blocked by policy.\n\n- **Reason:** {decision.reason}" + (f"\n- **Instead:** {decision.suggestion}" if decision.suggestion else "")
+    parsed = intent.parse(text)
+    kind, explicit = parsed["intent"], parsed["target"]
 
-    clean, removed, via = await redact_via_agent(ctx, raw)
-    payload = instructions + clean
-    ctx.storage.set(f"pending:{user}", {
-        "target": target, "label": label, "purpose": purpose,
-        "payload": payload, "shared": f"{source} (redacted)" if kind == "resume" else "name + passport expiry",
-    })
+    if kind in ("resume", "travel"):
+        target, label = resolve_target(kind, explicit)
+        if not target:
+            return (f"No outside {label} is connected yet. Add its address to .env "
+                    f"({kind.upper()}_AGENT_ADDRESS) or include it in your message.")
+        purpose = "resume review" if kind == "resume" else "travel booking"
+        item, blocked = await build_item(ctx, kind, target, label, purpose)
+        if item is None:
+            return f"Blocked by policy. {blocked}"
+        ctx.storage.set("inbox", [item] + inbox)
+        return prompt_text(item, len(inbox) + 1)
 
-    preview = clean if len(clean) < 900 else clean[:900] + "\n..."
-    removed_line = ", ".join(removed) if removed else "nothing needed removing"
-    return (
-        f"**PERMISSION REQUEST**\n\n"
-        f"- **Who:** {label}\n"
-        f"- **Purpose:** {purpose}\n"
-        f"- **From your vault:** {source}\n"
-        f"- **Removed by the Redactor ({via}):** {removed_line}\n"
-        f"- **Not shared:** every other file in your vault\n\n"
-        f"Exactly what would be sent:\n\n```\n{preview}\n```\n\n"
-        f"Reply **ALLOW** to send it once, or **DENY**."
-    )
+    if kind == "income":
+        r = vault.income_check()
+        verdict = "YES" if r["passes"] else "NO"
+        await log_access(ctx, "Landlord", "income check", f"yes/no answer ({verdict})", "allowed")
+        return (f"**Income check: {verdict}**\n\n"
+                f"- **Requirement:** income at least {r['multiplier']:g}x rent (${r['required_income']:,.0f}/month)\n"
+                f"- **Checked:** {r['months_checked']} months of statements, inside your vault\n\n"
+                f"Shareable answer for the landlord:\n\n> Applicant meets the {r['multiplier']:g}x rent income requirement: {verdict}.\n\n"
+                f"No statements, balances, account numbers or exact income left your vault.")
+
+    if kind == "everything":
+        label = label_for(explicit) if explicit else "The requesting agent"
+        decision = await policy_via_agent(ctx, PolicyRequest(requester=label, purpose="unspecified", files=["*"], categories=[]))
+        return (f"Blocked by policy.\n\n- **Reason:** {decision.reason}\n"
+                f"- **Instead:** {decision.suggestion or 'ask for one item'}\n\nNothing left your vault.")
+
+    if kind == "log":
+        rows = []
+        if CONSENT_ADDRESS:
+            resp, _ = await ctx.send_and_receive(CONSENT_ADDRESS, LogRequest(limit=10), response_type=LogResponse, timeout=AGENT_TIMEOUT)
+            rows = resp.entries if isinstance(resp, LogResponse) else []
+        return "**Access log** (latest 10)\n\n" + "\n".join(f"- {r}" for r in rows) if rows else "The access log is empty."
+
+    if kind == "files":
+        files = vault.list_files()
+        return (f"Your vault holds {len(files)} files. They stay on your computer:\n\n- " + "\n- ".join(files)
+                + "\n\nOutside agents never get this list or the files themselves.")
+
+    return HELP
 
 
-# ---------- chat handler ----------
+# ---------- chat protocol ----------
 
 chat_proto = Protocol(spec=chat_protocol_spec)
 
@@ -159,83 +331,22 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
     if not text:
         return
 
-    # 1. A reply from an outside agent we contacted: screen it, then relay to the user.
-    outbound = outbound_map(ctx)
-    if sender in outbound:
-        info = outbound[sender]
-        flags = screen_reply(text)
-        note = ""
-        if flags:
-            note = "\n\n**WARNING from Need-to-Know:** this reply " + "; ".join(flags) + ". Nothing extra was shared."
-            await log_access(ctx, AccessLog(requester=info["label"], purpose=info["purpose"],
-                                            shared="nothing (reply flagged)", decision="flagged_reply"))
-        await ctx.send(info["user"], text_message(f"**Reply from {info['label']}:**\n\n{text}{note}"))
+    owner = get_owner(ctx)
+    ours = {REDACTOR_ADDRESS, CONSENT_ADDRESS} | set(OUTSIDE_AGENTS.values()) | set(get_dict(ctx, "outbound"))
+    claimed = False
+    if not owner and sender not in ours:
+        ctx.storage.set("owner", sender)
+        owner, claimed = sender, True
+        ctx.logger.info(f"Vault owner set to {sender}")
+
+    if sender != owner:
+        await handle_outside(ctx, sender, text)
         return
 
-    # 2. The user answering a pending permission request.
-    pending = ctx.storage.get(f"pending:{sender}")
-    answer = text.lower().strip(" .!")
-    if pending and (answer in YES or answer in NO):
-        ctx.storage.set(f"pending:{sender}", None)
-        if answer in NO:
-            await log_access(ctx, AccessLog(requester=pending["label"], purpose=pending["purpose"],
-                                            shared="nothing", decision="denied"))
-            await ctx.send(sender, text_message("Denied. Nothing left your vault."))
-            return
-        outbound[pending["target"]] = {"user": sender, "label": pending["label"], "purpose": pending["purpose"]}
-        ctx.storage.set("outbound", outbound)
-        await ctx.send(pending["target"], text_message(pending["payload"]))
-        await log_access(ctx, AccessLog(requester=pending["label"], purpose=pending["purpose"],
-                                        shared=pending["shared"], decision="allowed"))
-        await ctx.send(sender, text_message(
-            f"Sent to **{pending['label']}**: {pending['shared']}.\n\nI will pass along its reply when it arrives."))
-        return
-
-    # 3. A new request.
-    parsed = intent.parse(text)
-    kind, target = parsed["intent"], parsed["target"]
-
-    if kind in ("resume", "travel"):
-        reply = await prepare_share(ctx, sender, kind, target)
-
-    elif kind == "income":
-        result = vault.income_check()
-        verdict = "YES" if result["passes"] else "NO"
-        reply = (
-            f"**Income check: {verdict}**\n\n"
-            f"- **Requirement:** income at least {result['multiplier']:g}x rent "
-            f"(${result['required_income']:,.0f}/month)\n"
-            f"- **Checked:** {result['months_checked']} months of statements, inside your vault\n\n"
-            f"Shareable answer for the landlord:\n\n> Applicant meets the {result['multiplier']:g}x rent "
-            f"income requirement: {verdict}.\n\n"
-            f"No statements, balances, account numbers or exact income left your vault."
-        )
-        await log_access(ctx, AccessLog(requester="Landlord", purpose="income check",
-                                        shared=f"yes/no answer ({verdict})", decision="allowed"))
-
-    elif kind == "everything":
-        label = f"agent {target[:14]}..." if target else "The requesting agent"
-        decision = await policy_via_agent(ctx, PolicyRequest(
-            requester=label, purpose="unspecified", files=["*"], categories=[]))
-        reply = (f"Blocked by policy.\n\n- **Reason:** {decision.reason}\n"
-                 f"- **Instead:** {decision.suggestion or 'ask for one item'}\n\nNothing left your vault.")
-
-    elif kind == "log":
-        rows = []
-        if CONSENT_ADDRESS:
-            resp, _ = await ctx.send_and_receive(CONSENT_ADDRESS, LogRequest(limit=10),
-                                                 response_type=LogResponse, timeout=AGENT_TIMEOUT)
-            rows = resp.entries if isinstance(resp, LogResponse) else []
-        reply = "**Access log** (latest 10)\n\n" + "\n".join(f"- {r}" for r in rows) if rows else "The access log is empty."
-
-    elif kind == "files":
-        files = vault.list_files()
-        reply = (f"Your vault holds {len(files)} files. They stay on your computer:\n- "
-                 + "\n- ".join(files)
-                 + "\n\nOutside agents never get this list or the files themselves.")
-    else:
-        reply = HELP
-
+    reply = await handle_owner(ctx, owner, text)
+    if claimed:
+        reply = ("You are now this vault's owner. When other agents ask for your data, the request comes to you here.\n\n"
+                 + reply)
     await ctx.send(sender, text_message(reply))
 
 
