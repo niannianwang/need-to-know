@@ -46,8 +46,8 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
     if not incoming:
         return
     text, removed = redact(incoming)
-    summary = "Removed: " + ", ".join(removed) if removed else "No personal info found."
-    await ctx.send(sender, text_message(f"{summary}\n\n{text}", end_session=True))
+    summary = "**Removed:** " + ", ".join(removed) if removed else "No personal info found."
+    await ctx.send(sender, text_message(f"{summary}\n\n```\n{text}\n```", end_session=True))
 
 
 @chat_proto.on_message(ChatAcknowledgement)

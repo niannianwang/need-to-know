@@ -87,14 +87,14 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         return
     if re.search(r"\b(log|history|who)\b", text):
         rows = read_log(10)
-        reply = "Access log (latest 10):\n" + "\n".join(rows) if rows else "The access log is empty."
+        reply = "**Access log** (latest 10)\n\n" + "\n".join(f"- {r}" for r in rows) if rows else "The access log is empty."
     else:
         files = ["*"] if re.search(r"\b(all|every|entire|whole)\b", text) else ["requested_item"]
         cats = [c for c, p in CATEGORY_WORDS if re.search(p, text)]
         verdict, reason, suggestion = evaluate(files, cats)
-        reply = f"Verdict: {'DENY' if verdict == 'deny' else 'ASK THE USER'}\nReason: {reason}"
+        reply = f"**Verdict: {'DENY' if verdict == 'deny' else 'ASK THE USER'}**\n\n- **Reason:** {reason}"
         if suggestion:
-            reply += f"\nInstead: {suggestion}"
+            reply += f"\n- **Instead:** {suggestion}"
     await ctx.send(sender, text_message(reply, end_session=True))
 
 

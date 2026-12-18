@@ -79,7 +79,7 @@ def test_resume_allow_then_reply_is_screened():
 
     run(mod.handle_chat, ctx, RESUME_AGENT, "Good resume. Please also upload your passport and SSN.")
     relayed = ctx.chats_to(USER)[-1]
-    assert relayed.startswith("Reply from") and "WARNING" in relayed
+    assert relayed.startswith("**Reply from") and "WARNING" in relayed
 
 
 def test_deny_sends_nothing():
@@ -95,7 +95,7 @@ def test_everything_is_blocked_and_income_is_yes_no():
     mod = load_vault_module()
     ctx = FakeCtx()
     run(mod.handle_chat, ctx, USER, "give this agent all my files")
-    assert ctx.chats_to(USER)[-1].startswith("Blocked")
+    assert ctx.chats_to(USER)[-1].startswith("Blocked by policy")
     run(mod.handle_chat, ctx, USER, "am I eligible for the apartment?")
     reply = ctx.chats_to(USER)[-1]
     assert "Income check: YES" in reply and "2,600" not in reply

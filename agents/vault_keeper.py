@@ -124,7 +124,7 @@ async def prepare_share(ctx: Context, user: str, kind: str, explicit_target: str
         ctx, PolicyRequest(requester=label, purpose=purpose, files=[source], categories=categories)
     )
     if decision.verdict == "deny":
-        return f"Blocked by policy: {decision.reason}" + (f"\n{decision.suggestion}" if decision.suggestion else "")
+        return f"Blocked by policy.\n\n- **Reason:** {decision.reason}" + (f"\n- **Instead:** {decision.suggestion}" if decision.suggestion else "")
 
     clean, removed, via = await redact_via_agent(ctx, raw)
     payload = instructions + clean
@@ -136,13 +136,14 @@ async def prepare_share(ctx: Context, user: str, kind: str, explicit_target: str
     preview = clean if len(clean) < 900 else clean[:900] + "\n..."
     removed_line = ", ".join(removed) if removed else "nothing needed removing"
     return (
-        f"PERMISSION REQUEST\n"
-        f"{label} wants data for: {purpose}\n"
-        f"From your vault: {source}\n"
-        f"Removed by the Redactor ({via}): {removed_line}\n"
-        f"Not shared: every other file in your vault\n\n"
-        f"Exactly what would be sent:\n---\n{preview}\n---\n\n"
-        f"Reply ALLOW to send it once, or DENY."
+        f"**PERMISSION REQUEST**\n\n"
+        f"- **Who:** {label}\n"
+        f"- **Purpose:** {purpose}\n"
+        f"- **From your vault:** {source}\n"
+        f"- **Removed by the Redactor ({via}):** {removed_line}\n"
+        f"- **Not shared:** every other file in your vault\n\n"
+        f"Exactly what would be sent:\n\n```\n{preview}\n```\n\n"
+        f"Reply **ALLOW** to send it once, or **DENY**."
     )
 
 
@@ -165,10 +166,10 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         flags = screen_reply(text)
         note = ""
         if flags:
-            note = "\n\nWARNING from Need-to-Know: this reply " + "; ".join(flags) + ". Nothing extra was shared."
+            note = "\n\n**WARNING from Need-to-Know:** this reply " + "; ".join(flags) + ". Nothing extra was shared."
             await log_access(ctx, AccessLog(requester=info["label"], purpose=info["purpose"],
                                             shared="nothing (reply flagged)", decision="flagged_reply"))
-        await ctx.send(info["user"], text_message(f"Reply from {info['label']}:\n\n{text}{note}"))
+        await ctx.send(info["user"], text_message(f"**Reply from {info['label']}:**\n\n{text}{note}"))
         return
 
     # 2. The user answering a pending permission request.
@@ -187,7 +188,7 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         await log_access(ctx, AccessLog(requester=pending["label"], purpose=pending["purpose"],
                                         shared=pending["shared"], decision="allowed"))
         await ctx.send(sender, text_message(
-            f"Sent to {pending['label']}: {pending['shared']}. I will pass along its reply when it arrives."))
+            f"Sent to **{pending['label']}**: {pending['shared']}.\n\nI will pass along its reply when it arrives."))
         return
 
     # 3. A new request.
@@ -201,12 +202,12 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         result = vault.income_check()
         verdict = "YES" if result["passes"] else "NO"
         reply = (
-            f"Income check: {verdict}\n"
-            f"Requirement: income at least {result['multiplier']:g}x rent "
+            f"**Income check: {verdict}**\n\n"
+            f"- **Requirement:** income at least {result['multiplier']:g}x rent "
             f"(${result['required_income']:,.0f}/month)\n"
-            f"Checked {result['months_checked']} months of statements inside your vault.\n\n"
-            f"Shareable answer for the landlord: \"Applicant meets the {result['multiplier']:g}x rent "
-            f"income requirement: {verdict}.\"\n"
+            f"- **Checked:** {result['months_checked']} months of statements, inside your vault\n\n"
+            f"Shareable answer for the landlord:\n\n> Applicant meets the {result['multiplier']:g}x rent "
+            f"income requirement: {verdict}.\n\n"
             f"No statements, balances, account numbers or exact income left your vault."
         )
         await log_access(ctx, AccessLog(requester="Landlord", purpose="income check",
@@ -216,7 +217,8 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         label = f"agent {target[:14]}..." if target else "The requesting agent"
         decision = await policy_via_agent(ctx, PolicyRequest(
             requester=label, purpose="unspecified", files=["*"], categories=[]))
-        reply = f"Blocked: {decision.reason}\n{decision.suggestion or ''}\nNothing left your vault."
+        reply = (f"Blocked by policy.\n\n- **Reason:** {decision.reason}\n"
+                 f"- **Instead:** {decision.suggestion or 'ask for one item'}\n\nNothing left your vault.")
 
     elif kind == "log":
         rows = []
@@ -224,7 +226,7 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
             resp, _ = await ctx.send_and_receive(CONSENT_ADDRESS, LogRequest(limit=10),
                                                  response_type=LogResponse, timeout=AGENT_TIMEOUT)
             rows = resp.entries if isinstance(resp, LogResponse) else []
-        reply = "Access log (latest 10):\n" + "\n".join(rows) if rows else "The access log is empty."
+        reply = "**Access log** (latest 10)\n\n" + "\n".join(f"- {r}" for r in rows) if rows else "The access log is empty."
 
     elif kind == "files":
         files = vault.list_files()
