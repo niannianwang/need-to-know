@@ -39,14 +39,14 @@ def lines(c, y, rows, font="Helvetica", size=10, lead=14, x=50):
 def resume():
     c = canvas.Canvas(os.path.join(OUT, "resume_jordan_lee.pdf"), pagesize=letter)
     page(c, NAME)
-    y = lines(c, H - 80, [f"{PHONE}  |  {EMAIL}", ADDR])
+    y = lines(c, H - 80, [f"{PHONE}  |  {EMAIL}  |  Pittsburgh, PA"])
     sections = [
-        ("EDUCATION", ["Sample State University, B.S. Computer Science, 2025", "GPA 3.7, Dean's List"]),
+        ("EDUCATION", ["Sample State University, Columbus, OH, B.S. Computer Science, 2025", "GPA 3.7, Dean's List"]),
         ("EXPERIENCE", [
-            "Software Intern, Example Logistics Co., Summer 2024",
+            "Software Intern, Example Logistics Co., Cleveland, OH, Summer 2024",
             "  Built a Python service that cut daily report time from 2 hours to 10 minutes",
             "  Wrote integration tests that raised coverage from 40% to 78%",
-            "Teaching Assistant, Intro to Programming, 2023 to 2025",
+            "Teaching Assistant, Sample State University, Columbus, OH, 2023 to 2025",
             "  Ran weekly labs for 60 students and held office hours",
         ]),
         ("PROJECTS", [
@@ -108,14 +108,12 @@ def passport():
     lines(c, H - 130, [
         "Document type: SPECIMEN travel document",
         "Issuing country: Republic of Sampleland (fictional)",
-        "Document no.: X00000000",
+        "Document no.: SX4829173",
         f"Surname: LEE    Given names: JORDAN",
         "Date of birth: 01 JAN 2000",
-        "Place of birth: Sample City",
+        "Place of birth: Pittsburgh",
         "Date of issue: 15 MAR 2022",
         "Date of expiry: 14 MAR 2032",
-        f"Home address on file: {ADDR}",
-        f"Emergency contact phone: {PHONE}",
     ], x=200)
     c.save()
 
