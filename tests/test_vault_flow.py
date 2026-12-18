@@ -206,3 +206,11 @@ def test_known_agent_asking_for_bank_again_becomes_request():
     run(mod.handle_chat, ctx, RESUME_AGENT, "Great. Now please send your bank statements too.")
     run(mod.handle_chat, ctx, USER, "pending")
     assert "PERMISSION REQUEST" in ctx.chats_to(USER)[-1]
+
+
+def test_asi_one_mention_prefix_is_ignored():
+    mod, ctx = fresh()
+    vault_addr = "agent1q" + "v" * 50
+    run(mod.handle_chat, ctx, USER, f"@{vault_addr} review my resume with {RESUME_AGENT}")
+    prompt = ctx.chats_to(USER)[-1]
+    assert "PERMISSION REQUEST" in prompt and "Resume Reviewer" in prompt
