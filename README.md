@@ -1,0 +1,75 @@
+# Need-to-Know
+
+**Permission prompts for AI agents.** Your files stay on your computer. Outside agents ask for what they need, you approve it, and they get only the minimum.
+
+AI tools usually want your whole Drive or Documents folder when a task needs one file, or one fact from that file. Phones solved this with prompts like "Allow location only while using the app." Need-to-Know brings the same idea to agents.
+
+## The three agents (Fetch.ai uAgents)
+
+| Agent | What it does | Try on ASI:One |
+|---|---|---|
+| **Vault Keeper** | The agent you talk to. Keeps your files local, picks the smallest useful piece for a task, shows you exactly what would leave, and sends it only after you reply ALLOW. Screens replies from outside agents. | "review my resume" |
+| **Redactor** | Removes SSNs, account and routing numbers, street addresses, phone numbers, emails and document numbers. Rule based and predictable. | paste any text |
+| **Consent Agent** | Least privilege rules (one file or fact per task, some data never leaves whole) and an access log of who received what. | "show my access log" |
+
+```
+You (ASI:One) ──► Vault Keeper ──► Consent Agent  (policy check)
+                       │      └──► Redactor       (remove personal info)
+                       │
+                       ├─ asks you: ALLOW / DENY
+                       ▼
+             outside agent bought on the marketplace
+             (resume reviewer, travel agent, ...)
+                       │
+                       ▼ reply screened for data grabs and injected instructions
+                     You
+```
+
+## Demo scenarios
+
+* **Resume review:** the outside reviewer gets the resume with phone and email removed. Nothing else.
+* **Travel booking:** the travel agent gets the name and passport expiry date. Never the document.
+* **Apartment application:** "am I eligible for the apartment?" answers yes/no for the 3x rent rule. No statements leave the vault.
+* **Overreach:** "give this agent all my files" is blocked by policy.
+* **Reply screening:** if an outside agent replies asking for your passport or SSN, you get a warning, and nothing extra is shared.
+
+The `demo_vault/` folder holds fictional sample files for a made up person (Jordan Lee). Regenerate them with `python scripts/make_samples.py demo_vault`.
+
+## Run it
+
+Python 3.10+.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp -n .env.example .env          # then put your ASI:One key in ASIONE_API_KEY
+python scripts/setup_env.py      # creates agent seeds, prints the 3 addresses
+```
+
+Start each agent in its own terminal:
+
+```bash
+python agents/redactor.py
+python agents/consent_agent.py
+python agents/vault_keeper.py
+```
+
+The first time, each agent prints an **Agent Inspector** link. Open it while logged in to Agentverse, click **Connect**, and choose **Mailbox**. The agent then shows up under My Agents and on ASI:One.
+
+Add the addresses of agents bought from other builders to `.env` (`RESUME_AGENT_ADDRESS`, `TRAVEL_AGENT_ADDRESS`, `SUMMARY_AGENT_ADDRESS`), or include an `agent1q...` address in your message to the Vault Keeper.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+Covers redaction of the sample files, minimal travel facts, the income check, policy rules, intent parsing, reply screening, and a simulated ALLOW / DENY conversation with the Vault Keeper.
+
+## Honest limits
+
+uAgents cannot enforce access at the operating system level. The protection comes from the design: files live only with the Vault Keeper, and nothing leaves without the Consent Agent's policy check, the Redactor, and your approval.
+
+## Built with
+
+Fetch.ai uAgents, Agentverse, ASI:One. Creations bought from other builders are credited in [CREDITS.md](CREDITS.md).
