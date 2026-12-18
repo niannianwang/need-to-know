@@ -1,0 +1,6 @@
+SAMPLE FILE FOR DEMO. This should never leave the vault.
+
+wifi password: sample-wifi-123
+gift ideas for mom: scarf, tea set
+doctor appt moved to Jan 9
+SSN (fake): 000-12-3456
