@@ -32,7 +32,7 @@ redact_proto = Protocol(name="NeedToKnowRedact", version="0.1.0")
 @redact_proto.on_message(RedactRequest, replies=RedactResponse)
 async def handle_redact(ctx: Context, sender: str, req: RedactRequest):
     text, removed = redact(req.text)
-    ctx.logger.info(f"Redacted for {sender[:16]}...: {removed or 'nothing'}")
+    ctx.logger.info(f"<- RedactRequest from {sender[:14]}... ({len(req.text)} chars) | removed: {', '.join(removed) or 'nothing'}")
     await ctx.send(sender, RedactResponse(text=text, removed=removed))
 
 
@@ -46,6 +46,7 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
     if not incoming:
         return
     text, removed = redact(incoming)
+    ctx.logger.info(f"<- chat from {sender[:14]}... | removed: {', '.join(removed) or 'nothing'}")
     summary = "**Removed:** " + ", ".join(removed) if removed else "No personal info found."
     await ctx.send(sender, text_message(f"{summary}\n\n```\n{text}\n```", end_session=True))
 

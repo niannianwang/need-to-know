@@ -54,6 +54,7 @@ policy_proto = Protocol(name="NeedToKnowPolicy", version="0.1.0")
 @policy_proto.on_message(PolicyRequest, replies=PolicyResponse)
 async def handle_policy(ctx: Context, sender: str, req: PolicyRequest):
     verdict, reason, suggestion = evaluate(req.files, req.categories)
+    ctx.logger.info(f"<- PolicyRequest: {req.requester} wants {req.categories or req.files} for {req.purpose} -> {verdict.upper()}")
     if verdict == "deny":
         append_log(AccessLog(requester=req.requester, purpose=req.purpose,
                              shared="nothing", decision="blocked_by_policy"))
@@ -62,11 +63,13 @@ async def handle_policy(ctx: Context, sender: str, req: PolicyRequest):
 
 @policy_proto.on_message(AccessLog)
 async def handle_log(ctx: Context, sender: str, entry: AccessLog):
+    ctx.logger.info(f"<- AccessLog: {entry.decision.upper()} {entry.requester}: {entry.shared}")
     append_log(entry)
 
 
 @policy_proto.on_message(LogRequest, replies=LogResponse)
 async def handle_log_request(ctx: Context, sender: str, req: LogRequest):
+    ctx.logger.info("<- LogRequest: sending access log")
     await ctx.send(sender, LogResponse(entries=read_log(req.limit)))
 
 

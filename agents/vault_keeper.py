@@ -79,6 +79,7 @@ async def redact_via_agent(ctx: Context, text: str):
             REDACTOR_ADDRESS, RedactRequest(text=text), response_type=RedactResponse, timeout=AGENT_TIMEOUT
         )
         if isinstance(resp, RedactResponse):
+            ctx.logger.info(f"   Redactor removed: {', '.join(resp.removed) or 'nothing'}")
             return resp.text, resp.removed, "Redactor agent"
         ctx.logger.warning(f"Redactor unreachable ({status.detail}); redacting locally")
     clean, removed = redaction.redact(text)
@@ -89,6 +90,7 @@ async def policy_via_agent(ctx: Context, req: PolicyRequest) -> PolicyResponse:
     if CONSENT_ADDRESS:
         resp, status = await ctx.send_and_receive(CONSENT_ADDRESS, req, response_type=PolicyResponse, timeout=AGENT_TIMEOUT)
         if isinstance(resp, PolicyResponse):
+            ctx.logger.info(f"   Consent Agent verdict: {resp.verdict.upper()}")
             return resp
         ctx.logger.warning(f"Consent agent unreachable ({status.detail}); checking policy locally")
     verdict, reason, suggestion = policy.evaluate(req.files, req.categories)
@@ -271,6 +273,7 @@ async def answer_inbox(ctx: Context, owner: str, allow: bool) -> str:
         outbound[item["target"]] = {"user": owner, "label": item["label"], "purpose": item["purpose"]}
         ctx.storage.set("outbound", outbound)
         await ctx.send(item["target"], text_message(item["payload"]))
+        ctx.logger.info(f"-> {item['label']}: sent {item['shared']}")
         await log_access(ctx, item["label"], item["purpose"], item["shared"], "allowed")
         reply = f"Sent to **{item['label']}**: {item['shared']}.\n\nI will pass along any reply."
     else:
@@ -377,9 +380,13 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
             "**claim** followed by the OWNER_CLAIM_CODE from your .env file."))
         return
 
+    preview = text if len(text) < 70 else text[:67] + "..."
     if sender != owner:
+        ctx.logger.info(f"<- {label_for(sender)}: \"{preview}\"")
         await handle_outside(ctx, sender, text)
         return
+
+    ctx.logger.info(f"<- owner: \"{preview}\"")
 
     reply = await handle_owner(ctx, owner, text)
     notices = get_list(ctx, "notices")
