@@ -22,6 +22,7 @@ agent = Agent(
     port=8002,
     mailbox=True,
     publish_agent_details=True,
+    report_events=False,  # usage telemetry needs an Agentverse API key; without one it only logs 401s
     readme_path=str(ROOT / "agents" / "readme_redactor.md"),
     description="Removes SSNs, account numbers, addresses, phone numbers, emails and document numbers from text.",
 )

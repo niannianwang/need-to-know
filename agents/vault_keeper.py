@@ -68,6 +68,7 @@ agent = Agent(
     port=8001,
     mailbox=True,
     publish_agent_details=True,
+    report_events=False,  # usage telemetry needs an Agentverse API key; without one it only logs 401s
     readme_path=str(ROOT / "agents" / "readme_vault.md"),
     description="Permission prompts for AI agents. Keeps your files local and shares only the minimum, after you approve.",
 )

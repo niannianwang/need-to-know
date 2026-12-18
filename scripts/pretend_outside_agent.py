@@ -32,6 +32,7 @@ agent = Agent(
     seed="need-to-know demo outside agent, not a secret",
     port=8010,
     endpoint=["http://127.0.0.1:8010/submit"],
+    report_events=False,
 )
 proto = Protocol(spec=chat_protocol_spec)
 
