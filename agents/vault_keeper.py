@@ -8,6 +8,7 @@ Two ways data can leave, and both need your ALLOW:
 Files stay on this laptop. Every share goes through the Consent Agent
 (policy) and the Redactor (personal info removed) first."""
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from need_to_know import intent, policy, redaction, requests, vault
 from need_to_know.chat import acknowledge, message_text, text_message
 from need_to_know.config import (
     CONSENT_ADDRESS,
+    OWNER_CLAIM_CODE,
     OUTSIDE_AGENT_LABELS,
     OUTSIDE_AGENTS,
     REDACTOR_ADDRESS,
@@ -331,23 +333,31 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
     if not text:
         return
 
+    # Ownership: only someone holding the claim code from .env can become the owner.
+    words = text.split()
+    if len(words) == 2 and words[0].lower() == "claim":
+        if OWNER_CLAIM_CODE and secrets.compare_digest(words[1], OWNER_CLAIM_CODE):
+            ctx.storage.set("owner", sender)
+            ctx.logger.info(f"Vault owner set to {sender}")
+            await ctx.send(sender, text_message(
+                "You are now this vault's owner. When other agents ask for your data, the request comes to you here.\n\n" + HELP))
+        else:
+            ctx.logger.warning(f"Wrong claim code from {sender}")
+            await ctx.send(sender, text_message("That claim code is not correct."))
+        return
+
     owner = get_owner(ctx)
-    ours = {REDACTOR_ADDRESS, CONSENT_ADDRESS} | set(OUTSIDE_AGENTS.values()) | set(get_dict(ctx, "outbound"))
-    claimed = False
-    if not owner and sender not in ours:
-        ctx.storage.set("owner", sender)
-        owner, claimed = sender, True
-        ctx.logger.info(f"Vault owner set to {sender}")
+    if not owner:
+        await ctx.send(sender, text_message(
+            "This vault has no owner yet, so nothing can be shared. If you are the owner, send: "
+            "**claim** followed by the OWNER_CLAIM_CODE from your .env file."))
+        return
 
     if sender != owner:
         await handle_outside(ctx, sender, text)
         return
 
-    reply = await handle_owner(ctx, owner, text)
-    if claimed:
-        reply = ("You are now this vault's owner. When other agents ask for your data, the request comes to you here.\n\n"
-                 + reply)
-    await ctx.send(sender, text_message(reply))
+    await ctx.send(sender, text_message(await handle_owner(ctx, owner, text)))
 
 
 @chat_proto.on_message(ChatAcknowledgement)

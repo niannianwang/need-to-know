@@ -18,9 +18,15 @@ for name in ("VAULT_SEED", "REDACTOR_SEED", "CONSENT_SEED"):
         text = text.rstrip("\n") + ("\n" if text else "") + f"{name}={value}\n"
         existing[name] = value
         added.append(name)
+if not existing.get("OWNER_CLAIM_CODE"):
+    code = secrets.token_hex(4)
+    text = text.rstrip("\n") + f"\nOWNER_CLAIM_CODE={code}\n"
+    existing["OWNER_CLAIM_CODE"] = code
+    added.append("OWNER_CLAIM_CODE")
 env.write_text(text)
 print("Added:", ", ".join(added) if added else "nothing, seeds already set")
 
 from uagents.crypto import Identity  # noqa: E402
 for name, label in (("VAULT_SEED", "Vault Keeper"), ("REDACTOR_SEED", "Redactor"), ("CONSENT_SEED", "Consent Agent")):
     print(f"{label:<14} {Identity.from_seed(existing[name], 0).address}")
+print(f"\nTo become the vault's owner, send this to the Vault Keeper on ASI:One once:\n  claim {existing['OWNER_CLAIM_CODE']}")

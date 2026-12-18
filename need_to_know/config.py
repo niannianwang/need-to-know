@@ -17,6 +17,7 @@ DATA_DIR = ROOT / "data"
 DATA_DIR.mkdir(exist_ok=True)
 
 VAULT_SEED = os.getenv("VAULT_SEED", "")
+OWNER_CLAIM_CODE = os.getenv("OWNER_CLAIM_CODE", "")
 REDACTOR_SEED = os.getenv("REDACTOR_SEED", "")
 CONSENT_SEED = os.getenv("CONSENT_SEED", "")
 

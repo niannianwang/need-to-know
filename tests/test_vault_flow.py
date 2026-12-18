@@ -28,6 +28,7 @@ def load_vault_module():
     import need_to_know.config as cfg
     cfg.REDACTOR_ADDRESS = cfg.CONSENT_ADDRESS = ""  # force local fallbacks
     cfg.VAULT_SEED = cfg.VAULT_SEED or "test-vault-seed"
+    cfg.OWNER_CLAIM_CODE = "test-code"
     spec = importlib.util.spec_from_file_location("vault_keeper", ROOT / "agents" / "vault_keeper.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -70,7 +71,11 @@ OUTSIDER = "agent1q" + "x" * 50
 def fresh():
     mod = load_vault_module()
     ctx = FakeCtx()
-    run(mod.handle_chat, ctx, USER, "what files do you have?")  # first sender claims the vault
+    run(mod.handle_chat, ctx, OUTSIDER, "hello")  # nobody can use an unclaimed vault
+    assert "no owner yet" in ctx.chats_to(OUTSIDER)[-1]
+    run(mod.handle_chat, ctx, OUTSIDER, "claim wrong-code")
+    assert "not correct" in ctx.chats_to(OUTSIDER)[-1]
+    run(mod.handle_chat, ctx, USER, "claim test-code")
     assert "You are now this vault's owner" in ctx.chats_to(USER)[-1]
     return mod, ctx
 

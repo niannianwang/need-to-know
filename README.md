@@ -11,7 +11,7 @@ Data can leave your vault two ways, and both need your **ALLOW**:
 1. **You start a task** on ASI:One: "review my resume".
 2. **An outside agent asks.** Any agent can message your Vault Keeper ("I need the traveler's passport to book"). The vault does not answer it. It sends *you* a permission prompt showing exactly what would leave, such as name and passport expiry only, never the document. Requests for everything, or for SSNs, passwords and account numbers, are blocked without bothering you.
 
-The first person to chat with the Vault Keeper becomes its owner (or set `OWNER_ADDRESS` in `.env`). Messages from any other address are treated as requests from outside agents.
+To become the vault's owner, send `claim <OWNER_CLAIM_CODE>` to the Vault Keeper once (`scripts/setup_env.py` creates the code and prints the exact message). Until someone claims it, the vault shares nothing. Messages from any other address are treated as requests from outside agents.
 
 ## The three agents (Fetch.ai uAgents)
 
