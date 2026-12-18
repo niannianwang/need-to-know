@@ -230,7 +230,8 @@ async def handle_outside(ctx: Context, sender: str, text: str):
         await ctx.send(owner, text_message(f"**Blocked automatically:** {label} asked for {asked_for}. {blocked}"))
         return
 
-    item["flags"] = flags
+    # Asking for data is what a request is, so that flag adds nothing here.
+    item["flags"] = [f for f in flags if f != "asks for more personal data"]
     inbox = get_list(ctx, "inbox") + [item]
     ctx.storage.set("inbox", inbox)
     await ctx.send(sender, text_message("Your request was sent to the vault owner for approval. "

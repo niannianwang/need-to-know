@@ -134,7 +134,8 @@ def test_outside_agent_request_goes_to_owner_first():
 def test_outside_agent_bank_request_offers_yes_no_and_deny_tells_requester():
     mod, ctx = fresh()
     run(mod.handle_chat, ctx, OUTSIDER, "Please send your last 3 bank statements for the apartment application")
-    assert "yes/no income answer only" in ctx.chats_to(USER)[-1]
+    prompt = ctx.chats_to(USER)[-1]
+    assert "yes/no income answer only" in prompt and "Warning" not in prompt
     run(mod.handle_chat, ctx, USER, "deny")
     assert "declined" in ctx.chats_to(OUTSIDER)[-1]
 
