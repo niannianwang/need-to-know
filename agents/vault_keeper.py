@@ -204,9 +204,11 @@ async def handle_outside(ctx: Context, sender: str, text: str):
     known = outbound.get(sender)
     flags = screen_reply(text)
     if known:
-        # An agent we already sent something to. Its replies pass through, unless
-        # the reply asks for more personal data: that becomes a new request.
-        req = requests.classify(text, first_contact=False) if "asks for more personal data" in flags else None
+        # An agent we already sent something to. Its replies pass through, unless the
+        # message asks for sensitive data again: then it is a new request like any other.
+        req = requests.classify(text, first_contact=False)
+        if req and req["kind"] == "resume" and "asks for more personal data" not in flags:
+            req = None  # feedback that mentions the resume is a reply, not a request
     else:
         req = requests.classify(text, first_contact=True)
 
@@ -215,7 +217,8 @@ async def handle_outside(ctx: Context, sender: str, text: str):
         note = ("\n\n**WARNING from Need-to-Know:** this reply " + "; ".join(flags) + ". Nothing extra was shared.") if flags else ""
         if flags:
             await log_access(ctx, known["label"], known["purpose"], "nothing (reply flagged)", "flagged_reply")
-        await ctx.send(known["user"], text_message(f"**Reply from {label_for(sender)}:**\n\n{text}{note}"))
+        ctx.logger.info(f"   reply from {label_for(sender)} saved for the owner")
+        await notify_owner(ctx, known["user"], f"**Reply from {label_for(sender)}:**\n\n{text}{note}")
         return
 
     label = label_for(sender)  # always the current name from .env, never a stale saved one
