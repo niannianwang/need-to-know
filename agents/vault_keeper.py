@@ -107,8 +107,19 @@ async def log_access(ctx: Context, requester: str, purpose: str, shared: str, de
 
 # ---------- small storage helpers ----------
 
+def get_owners(ctx: Context) -> list:
+    """Every chat address that has claimed the vault. ASI:One can give one person a
+    different address per chat surface, so each claim adds one."""
+    owners = list(ctx.storage.get("owners") or [])
+    for extra in (os.getenv("OWNER_ADDRESS"), ctx.storage.get("owner")):
+        if extra and extra not in owners:
+            owners.append(extra)
+    return owners
+
+
 def get_owner(ctx: Context) -> str:
-    return os.getenv("OWNER_ADDRESS") or ctx.storage.get("owner") or ""
+    owners = get_owners(ctx)
+    return owners[0] if owners else ""
 
 
 def get_list(ctx: Context, key: str) -> list:
@@ -372,7 +383,9 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
     words = text.split()
     if len(words) == 2 and words[0].lower() == "claim":
         if OWNER_CLAIM_CODE and secrets.compare_digest(words[1], OWNER_CLAIM_CODE):
-            ctx.storage.set("owner", sender)
+            owners = get_owners(ctx)
+            if sender not in owners:
+                ctx.storage.set("owners", owners + [sender])
             ctx.logger.info(f"Vault owner set to {sender}")
             await ctx.send(sender, text_message(
                 "You are now this vault's owner. When other agents ask for your data, the request comes to you here.\n\n" + HELP))
@@ -381,7 +394,8 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
             await ctx.send(sender, text_message("That claim code is not correct."))
         return
 
-    owner = get_owner(ctx)
+    owners = get_owners(ctx)
+    owner = sender if sender in owners else get_owner(ctx)
     # Messages from the owner that waited in the mailbox while the vault was offline
     # are skipped: an old "ALLOW" must never approve something, and ASI:One no longer
     # accepts a reply to that turn anyway.
@@ -399,7 +413,7 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         return
 
     preview = text if len(text) < 70 else text[:67] + "..."
-    if sender != owner:
+    if sender not in owners:
         ctx.logger.info(f"<- {label_for(sender)}: \"{preview}\"")
         await handle_outside(ctx, sender, text)
         return

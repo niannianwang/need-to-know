@@ -214,3 +214,14 @@ def test_asi_one_mention_prefix_is_ignored():
     run(mod.handle_chat, ctx, USER, f"@{vault_addr} review my resume with {RESUME_AGENT}")
     prompt = ctx.chats_to(USER)[-1]
     assert "PERMISSION REQUEST" in prompt and "Resume Reviewer" in prompt
+
+
+def test_second_chat_surface_can_claim_too():
+    mod, ctx = fresh()
+    other = "agent1q" + "o" * 50
+    run(mod.handle_chat, ctx, other, "claim test-code")
+    run(mod.handle_chat, ctx, OUTSIDER, "I need the traveler's passport to book")
+    run(mod.handle_chat, ctx, other, "pending")
+    assert "PERMISSION REQUEST" in ctx.chats_to(other)[-1]
+    run(mod.handle_chat, ctx, USER, "pending")  # first owner still works
+    assert "PERMISSION REQUEST" in ctx.chats_to(USER)[-1]
