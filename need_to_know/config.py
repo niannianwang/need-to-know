@@ -34,6 +34,13 @@ OUTSIDE_AGENT_LABELS = {
 }
 
 
+# Names for agents you know, e.g. AGENT_NAMES=agent1qabc...=Travel Bot;agent1qdef...=Landlord Bot
+AGENT_NAMES = dict(
+    pair.split("=", 1) for pair in os.getenv("AGENT_NAMES", "").split(";") if "=" in pair
+)
+AGENT_NAMES = {k.strip(): v.strip() for k, v in AGENT_NAMES.items()}
+
+
 def address_from_seed(seed: str) -> str:
     return Identity.from_seed(seed, 0).address if seed else ""
 

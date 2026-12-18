@@ -20,6 +20,7 @@ from uagents_core.contrib.protocols.chat import ChatAcknowledgement, ChatMessage
 from need_to_know import intent, policy, redaction, requests, vault
 from need_to_know.chat import acknowledge, message_text, text_message
 from need_to_know.config import (
+    AGENT_NAMES,
     CONSENT_ADDRESS,
     OWNER_CLAIM_CODE,
     OUTSIDE_AGENT_LABELS,
@@ -112,6 +113,8 @@ def get_dict(ctx: Context, key: str) -> dict:
 
 
 def label_for(address: str) -> str:
+    if address in AGENT_NAMES:
+        return AGENT_NAMES[address]
     for kind, addr in OUTSIDE_AGENTS.items():
         if addr and addr == address:
             return OUTSIDE_AGENT_LABELS[kind]
@@ -165,8 +168,10 @@ def prompt_text(item: dict, waiting: int = 1) -> str:
     ]
     if item.get("flags"):
         lines.append(f"- **Warning:** their message {'; '.join(item['flags'])}")
-    lines += ["", "Exactly what would be sent:", "", "```", item["payload"][:900], "```", "",
-              "Reply **ALLOW** to send it once, or **DENY**."]
+    shown = [ln for ln in item["payload"][:1200].splitlines() if ln.strip()]
+    lines += ["", "Exactly what would be sent:", ""]
+    lines += [f"> {ln.strip()}\n>" for ln in shown]
+    lines += ["", "Reply **ALLOW** to send it once, or **DENY**."]
     if waiting > 1:
         lines.append(f"\n_{waiting - 1} more request(s) waiting after this one._")
     return "\n".join(lines)
@@ -196,7 +201,8 @@ async def handle_outside(ctx: Context, sender: str, text: str):
 
     label = known["label"] if known else label_for(sender)
     kind, asked_for = req["kind"], req["asked_for"]
-    purpose = f"request from {label}"
+    purpose = {"travel": "travel booking", "income": "apartment / income check",
+               "resume": "resume review"}.get(kind, f"request from {label}")
 
     if kind in ("everything", "never", "unknown"):
         if kind == "everything":
@@ -357,7 +363,11 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         await handle_outside(ctx, sender, text)
         return
 
-    await ctx.send(sender, text_message(await handle_owner(ctx, owner, text)))
+    reply = await handle_owner(ctx, owner, text)
+    waiting = len(get_list(ctx, "inbox"))
+    if waiting and "PERMISSION REQUEST" not in reply:
+        reply += f"\n\n---\n\n_You have {waiting} request(s) from other agents waiting. Say **pending** to review._"
+    await ctx.send(sender, text_message(reply))
 
 
 @chat_proto.on_message(ChatAcknowledgement)

@@ -56,5 +56,8 @@ async def acked(ctx: Context, sender: str, msg: ChatAcknowledgement):
 
 agent.include(proto)
 
+print(f"\nThis demo agent's address is {agent.address}\n"
+      f"To show it by name in permission prompts, add to .env:\n  AGENT_NAMES={agent.address}=Travel Bot\n")
+
 if __name__ == "__main__":
     agent.run()
