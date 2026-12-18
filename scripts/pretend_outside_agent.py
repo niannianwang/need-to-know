@@ -37,13 +37,24 @@ proto = Protocol(spec=chat_protocol_spec)
 
 @agent.on_event("startup")
 async def ask(ctx: Context):
+    ctx.storage.set("got_reply", False)
+    ctx.storage.set("ticks", 0)
     print(f"\n[outside agent {agent.address[:16]}...] -> vault: {REQUEST}\n")
     await ctx.send(VAULT, ChatMessage(timestamp=datetime.now(timezone.utc), msg_id=uuid4(),
                                       content=[TextContent(type="text", text=REQUEST)]))
 
 
+@agent.on_interval(period=20.0)
+async def still_waiting(ctx: Context):
+    if not ctx.storage.get("got_reply") and ctx.storage.get("ticks"):
+        print("No reply from the vault yet. Is agents/vault_keeper.py running? "
+              "If you just restarted it, Ctrl+C here and run this script again.")
+    ctx.storage.set("ticks", 1)
+
+
 @proto.on_message(ChatMessage)
 async def got(ctx: Context, sender: str, msg: ChatMessage):
+    ctx.storage.set("got_reply", True)
     text = "\n".join(c.text for c in msg.content if isinstance(c, TextContent))
     print(f"\n[vault -> outside agent]\n{text}\n")
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))

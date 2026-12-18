@@ -8,8 +8,8 @@ ASK_VERB = r"\b(send|share|provide|need|needs|give|upload|access|request|want|re
 # (kind, what they asked for, pattern). First match wins, most specific first.
 ASKS = [
     ("everything", "every file in the vault", r"\b(all|every|entire|whole)\b.*\b(files?|documents?|folder|vault|drive|data)\b"),
-    ("never", "SSN, passwords or account numbers", r"\b(ssn|social security|password|pin|account number|routing|credit card|card number)\b"),
-    ("never", "your home address", r"\b(home|street|mailing) address\b"),
+    ("never", "SSNs, passwords and account numbers", r"\b(ssn|social security|password|pin|account number|routing|credit card|card number)\b"),
+    ("never", "Home addresses", r"\b(home|street|mailing) address\b"),
     ("income", "bank statements / income proof", r"\b(bank|statements?|income|pay ?stubs?|salary|proof of income)\b"),
     ("travel", "passport details", r"\b(passport|travel document|id document|identity document)\b"),
     ("resume", "your resume", r"\b(resume|cv)\b"),

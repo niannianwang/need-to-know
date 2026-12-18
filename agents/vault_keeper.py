@@ -126,6 +126,10 @@ async def notify_owner(ctx: Context, owner: str, text: str) -> None:
 def label_for(address: str) -> str:
     if address in AGENT_NAMES:
         return AGENT_NAMES[address]
+    if address == REDACTOR_ADDRESS:
+        return "Need-to-Know Redactor"
+    if address == CONSENT_ADDRESS:
+        return "Need-to-Know Consent Agent"
     for kind, addr in OUTSIDE_AGENTS.items():
         if addr and addr == address:
             return OUTSIDE_AGENT_LABELS[kind]
@@ -219,11 +223,14 @@ async def handle_outside(ctx: Context, sender: str, text: str):
         if kind == "everything":
             decision = await policy_via_agent(ctx, PolicyRequest(requester=label, purpose=purpose, files=["*"], categories=[]))
             reason = decision.reason
-        else:
-            reason = ("This kind of data never leaves the vault." if kind == "never"
-                      else "The request does not match one file or one fact.")
+        elif kind == "never":
+            reason = f"{asked_for[0].upper() + asked_for[1:]} never leave this vault, for any agent."
             await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
-        await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
+        else:
+            reason = ("This vault shares one file or one fact for one task, and the request did not "
+                      "name one. Ask for something specific, like passport details for a booking.")
+            await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
+        await ctx.send(sender, text_message(f"Request declined by the vault owner's policy.\n\nReason: {reason}\n\nNothing was shared."))
         if owner:
             await notify_owner(ctx, owner,
                 f"**Blocked automatically**\n\n- **Who:** {label}\n- **Asked for:** {asked_for}\n"
@@ -237,7 +244,7 @@ async def handle_outside(ctx: Context, sender: str, text: str):
     item, blocked = await build_item(ctx, kind, sender, label, purpose, asked_for=asked_for, origin="agent")
     if item is None:
         await log_access(ctx, label, purpose, "nothing", "blocked_by_policy")
-        await ctx.send(sender, text_message("Request declined by the vault owner's policy. Nothing was shared."))
+        await ctx.send(sender, text_message(f"Request declined by the vault owner's policy.\n\nReason: {blocked}\n\nNothing was shared."))
         await notify_owner(ctx, owner, f"**Blocked automatically:** {label} asked for {asked_for}. {blocked}")
         return
 
