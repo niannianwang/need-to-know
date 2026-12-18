@@ -3,9 +3,9 @@ from typing import List, Optional, Tuple
 
 # Data that should never leave whole. A derived fact is offered instead.
 NEVER_WHOLE = {
-    "bank_statements": "share a yes/no income check instead of the statements",
-    "passport_scan": "share only the name and expiry date instead of the passport",
-    "personal_notes": "personal notes are never shared",
+    "bank_statements": "a yes/no income check (for example: meets 3x rent)",
+    "passport_scan": "only the name and expiry date",
+    "personal_notes": "nothing. Personal notes are never shared",
 }
 MAX_FILES_PER_REQUEST = 1
 
@@ -20,5 +20,5 @@ def evaluate(files: List[str], categories: List[str]) -> Tuple[str, str, Optiona
         )
     for cat in categories:
         if cat in NEVER_WHOLE:
-            return "deny", f"'{cat}' cannot leave the vault whole.", NEVER_WHOLE[cat]
+            return "deny", f"{cat.replace('_', ' ').capitalize()} never leave the vault whole.", NEVER_WHOLE[cat]
     return "ask_user", "Request is scoped to one item. The user decides.", None

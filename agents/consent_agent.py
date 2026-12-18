@@ -97,7 +97,7 @@ async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
         verdict, reason, suggestion = evaluate(files, cats)
         reply = f"**Verdict: {'DENY' if verdict == 'deny' else 'ASK THE USER'}**\n\n- **Reason:** {reason}"
         if suggestion:
-            reply += f"\n- **Instead:** {suggestion}"
+            reply += f"\n- **Offer instead:** {suggestion}"
     await ctx.send(sender, text_message(reply, end_session=True))
 
 
