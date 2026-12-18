@@ -196,10 +196,10 @@ async def handle_outside(ctx: Context, sender: str, text: str):
         note = ("\n\n**WARNING from Need-to-Know:** this reply " + "; ".join(flags) + ". Nothing extra was shared.") if flags else ""
         if flags:
             await log_access(ctx, known["label"], known["purpose"], "nothing (reply flagged)", "flagged_reply")
-        await ctx.send(known["user"], text_message(f"**Reply from {known['label']}:**\n\n{text}{note}"))
+        await ctx.send(known["user"], text_message(f"**Reply from {label_for(sender)}:**\n\n{text}{note}"))
         return
 
-    label = known["label"] if known else label_for(sender)
+    label = label_for(sender)  # always the current name from .env, never a stale saved one
     kind, asked_for = req["kind"], req["asked_for"]
     purpose = {"travel": "travel booking", "income": "apartment / income check",
                "resume": "resume review"}.get(kind, f"request from {label}")
