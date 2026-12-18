@@ -206,9 +206,12 @@ async def handle_outside(ctx: Context, sender: str, text: str):
     if known:
         # An agent we already sent something to. Its replies pass through, unless the
         # message asks for sensitive data again: then it is a new request like any other.
+        # Replies often quote what we sent (a resume mentioning "bank", say), so a known
+        # agent only makes a new request when it clearly asks: sensitive data or everything
+        # at any point, or an ask verb right next to a data word.
         req = requests.classify(text, first_contact=False)
-        if req and req["kind"] == "resume" and "asks for more personal data" not in flags:
-            req = None  # feedback that mentions the resume is a reply, not a request
+        if req and req["kind"] not in ("never", "everything") and "asks for more personal data" not in flags:
+            req = None
     else:
         req = requests.classify(text, first_contact=True)
 

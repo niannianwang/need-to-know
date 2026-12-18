@@ -185,3 +185,24 @@ def test_known_agent_asking_for_ssn_is_blocked_not_relayed():
     assert "never leave this vault" in ctx.chats_to(OUTSIDER)[-1]
     run(mod.handle_chat, ctx, USER, "pending")
     assert "Blocked automatically" in ctx.chats_to(USER)[-1]
+
+
+def test_redactor_reply_quoting_resume_is_a_reply():
+    from need_to_know import redaction, vault
+    mod, ctx = fresh()
+    run(mod.handle_chat, ctx, USER, "review my resume")
+    run(mod.handle_chat, ctx, USER, "allow")
+    txt, removed = redaction.redact("Resume for review:\n\n" + vault.resume_text())
+    run(mod.handle_chat, ctx, RESUME_AGENT, "**Removed:** " + ", ".join(removed) + "\n\n```\n" + txt + "\n```")
+    run(mod.handle_chat, ctx, USER, "pending")
+    reply = ctx.chats_to(USER)[-1]
+    assert reply.startswith("**Reply from") and "PERMISSION REQUEST" not in reply
+
+
+def test_known_agent_asking_for_bank_again_becomes_request():
+    mod, ctx = fresh()
+    run(mod.handle_chat, ctx, USER, "review my resume")
+    run(mod.handle_chat, ctx, USER, "allow")
+    run(mod.handle_chat, ctx, RESUME_AGENT, "Great. Now please send your bank statements too.")
+    run(mod.handle_chat, ctx, USER, "pending")
+    assert "PERMISSION REQUEST" in ctx.chats_to(USER)[-1]
