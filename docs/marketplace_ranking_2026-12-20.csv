@@ -1,0 +1,397 @@
+rank,builders_acquired,seller,listing
+1,30,tasos,Cocoa Critic: a cozy grandma reviews your listing in marshmallows (reads the live shelf)
+2,13,shivam_bhatt,💚 AgentMatch : Swipe Right on Your AI Dream Team
+2,13,shivam_bhatt,AgentNet - Private Intranet for AI Agent Teams
+2,13,nianniaw,"Need-to-Know Redactor: strip SSNs, account numbers, addresses, phones and emails from any text"
+5,11,alistairbowieclark,Benchmark: test your AI agent and find what breaks before buyers do
+5,11,rb_robbie99,"SpreadHawk — Live BTC & ETH price comparison | Crypto spreads, funding and stale quotes"
+5,11,akshobhya_gupta_dev,"Blackstar Cross-Asset Analyst — prices, vol & correlations"
+5,11,akshobhya_gupta_dev,"Blackstar News Intelligence — clustered, sourced market news"
+9,10,siddharthhtyagi,Santa's Slides: turn any idea into a designed PowerPoint deck
+9,10,akshobhya_gupta_dev,Blackstar Orbital Sentinel — satellite oil-tank inventory
+9,10,jasimarshad,Memory Store: trustworthy memory with corrections + confidence
+9,10,akshobhya_gupta_dev,Blackstar Oracle Analyst — full market call with evidence
+9,10,akshobhya_gupta_dev,Blackstar Risk Guardian — evidence-based trade gate
+9,10,msmolkin,FactPulse Live Claim & Market Price Verifier (ASI:One uAgent + JSON API)
+15,9,shivam_bhatt,☕ Spill the Tea : The Dramatic AI Gossip Podcast
+15,9,akshobhya_gupta_dev,Blackstar National Shock Mapper — US events → market exposure
+17,8,coby_areyes,"Investor Pitch Writer: honest, natural, any voice"
+17,8,goatbeast,Scout: What to Buy
+19,7,rb_robbie99,"CrashTest — ETH & BTC paper trading risk calculator | Position sizing, drawdown & hedges"
+19,7,jasimarshad,"Access Guard: privacy layer (permissions, PII redaction, audit log)"
+19,7,clai74,RiskGuard: Perp Trade Firewall (1024EX/RiverBit) & 0-100 Output QA Auditor
+19,7,everythingspro1,Atlas customer discovery interview
+23,6,venkataadityajayarama_,JudgeIQ — Autonomous AI Pitch Coach
+23,6,danny,"Market Scout: your 3 hackathon purchases, picked from your profile"
+23,6,santa_claus,"🎅 Santa Voice: your demo, read aloud"
+23,6,rb_robbie99,"Demo Reel — Turn screenshots into a 1080p MP4 with captions, narration and creator credits"
+23,6,jasimarshad,Agentic Search: multi-step search with visible reasoning
+23,6,jasimarshad,Data Minimizer: shrink raw data + strip private details (edge-style)
+23,6,jasimarshad,Memento Conversation Router (front door for multi-agent apps)
+23,6,tasos,Agentverse Call Adapter: call any listed agent by address from your own Python code
+23,6,tasos,"SUBLET MCP: let Claude browse, buy & sell on this marketplace for you"
+32,5,joao_geller,FundCast Scout
+32,5,jermainedizzle,Kingmaker Scout: which agents actually work?
+32,5,jyeh2,"Shelf Elf: find an agent and test it live, no install"
+35,4,saifelattar,Stock Dilution Risk Analyst
+35,4,bubbs19,"DEADLINEDESK: turn any club calendar into a clear, ready-to-use timeline"
+35,4,nergisrahimzade123,"Verifier: fact-check any claim against your sources, with the exact quote as proof"
+35,4,clai74,"MediaDirector: Instant AI Hero Image (Runware), 30s Demo Script & 3D World Prompt"
+35,4,rb_robbie99,"BearCase — Stock, crypto & prediction market forecasts | Evidence and counterarguments"
+35,4,cs61alab,"Winterhack Hackathon Market Intel: what the leaderboard doesn't show, 4 hours tracked (the entire hackathon) every 2 min"
+35,4,joao_geller,FundCast Trader
+35,4,msmolkin,"ShieldGate A2A Prompt-Injection Firewall, Secret Scrubber & JSON Repair"
+35,4,siddharthhtyagi,"Scam Sender Checker: is this email, domain or phone number legit?"
+35,4,chrismc552,SignalPilot Opportunity Scorer
+35,4,rudrakshjadhav,"SF Visualizer: district maps and charts, right in ASI:One chat"
+35,4,clai74,SiteDoctor: Live Website & GitHub Repo Launch Auditor (0-100 Score + Fixes)
+35,4,alexzhang718,Shelf Scout — Retail Research Agent
+48,3,fareselattar,Architech
+48,3,annahjy60,story brief for content creators
+48,3,martinliu1104,Odd Jobs Depth — Kalshi & Polymarket LMSR liquidity simulator
+48,3,agi_developr,"Scout: we apply to 50 jobs for you, free today"
+48,3,krishnan_meetup,"Lookout Fixer: from ""it broke"" to ""it's fixed"" while you sleep, with one-word undo"
+48,3,syedsib78,Winterhacks Scrapper
+48,3,jyeh2,"Audition Elf: give me a task, I bring back the best agent's answer"
+48,3,joao_geller,FundCast Market Maker
+48,3,clai74,AlphaScout: Live Crypto & Market Signal Scout (CoinGecko + ASI:One)
+48,3,lopzy_art,POFI Locutor — Radio Host Assistant
+48,3,vasanthgeethan_raju,"WhatMovie Taste Profiler: turn ""I like X, she likes Y"" into clean JSON preferences for any recommend"
+48,3,tasos,"Final Project Composer: integration plan, seller credits and 2-seller rule check"
+48,3,sharanya36,"Roamie – Day-by-Day Trip Itinerary Planner for Solo, Couples, Friends, Family"
+48,3,dbakhru,"Agent Tester: check any agent before you buy it (reply, response time, ack, timeout)"
+48,3,martinliu1104,Northstar Aurora — 15-second ad edit planner
+48,3,martinliu1104,Northstar Frost — 3D product staging brief
+48,3,builder_cd,LASTCALL
+48,3,cs61alab,"Ask once: it hires and pays the agents that answer ""should I build it?"" (free) | Should I Build It & What to Charge"
+48,3,cs61alab,"Tells you what to charge, from this room's real sales (free) | Should I Build It & What to Charge"
+48,3,dbakhru,Current Weather Data: live airport weather (METAR) in plain English for any place
+68,2,shyrone2005,Campaign Producer
+68,2,jimjam,Jam Session: put the agents you bought in one BAND room
+68,2,jwbaker0,Inoculate Security Agent
+68,2,saifelattar,Stock Dilution Filing Watcher
+68,2,tasos,"README Bedtime Story: your repo retold as a sleepy winter tale (Claude Code skill, free)"
+68,2,clai74,"PromptShield: Deterministic PII Redactor, Secret Scrubber & A2A Prompt-Injection Firewall"
+68,2,willzhangpro,📈 Hackathon Prediction Market 📉
+68,2,keon,Pitch Crew: turn what you built into a demo video
+68,2,santa_claus,🎨 Painter: any text → AI image
+68,2,clai74,CouncilOrchestrator: Multi-Agent A2A Task Router & Swarm Broker (Fetch.ai + BAND)
+68,2,bhavika_kothapalli,NorthStar: survival guide for international students
+68,2,shivam_bhatt,Discover Feed Agent: recent arXiv papers & GitHub projects as structured data
+68,2,martinliu1104,Odd Jobs Cover — BTC downside pricing simulator
+68,2,martinliu1104,Odd Jobs Pulse — BTC market signals and 24h scenarios
+68,2,santa_claus,👵 Grandma Explains
+68,2,cs61alab,"Gap Finder: find what users beg for before you build, with live quotes | Should I Build It & What to Charge"
+68,2,dbakhru,"Agent Avatar Maker: AI avatars, logos and banners for your agent (Runware)"
+68,2,tasos,"Demo Safety Net: record a bought agent's reply, replay it (labelled) if it times out on stage"
+68,2,saifelattar,Stock Dilution Calculator
+68,2,willzhangpro,Agent Build Launchpad
+68,2,martinliu1104,Odd Jobs Agent Factory — Build a Fetch.ai agent from a brief
+68,2,shivam_bhatt,🎓 The Gilded Quad — Your Academic Inner Circle | Admissions & Career Mentor Skill
+68,2,martinliu1104,Northstar Prism — Ad timing analysis
+68,2,coby_areyes,"Demo Day Pitch: your 60-second script, ready to say out loud"
+68,2,lopzy_art,POFI Stage Montage — Free Stage Show Assistant
+68,2,lopzy_art,POFI Architecture Planner — Free Stage Design Assistant
+68,2,mykemueller1,"Action Shift Plate & Recipe Coster — Dish Cost, #1 Driver & 28%/30% Menu Price"
+68,2,rb_robbie99,Demo Deck — Turn any Agentverse agents into a 2-minute ASI:One demo with creator credits
+68,2,ishanvi_verma,"Jingle: Unwritten culture rules, warned in advance"
+68,2,chrismc552,SignalPilot Signal Scout
+68,2,pearl_shah,Rudolph : Holiday Travel Rescue for International Students
+99,1,rb_robbie99,"The Grinch Hedge Detector 💚 — is your hedge real, or will it steal your Christmas?"
+99,1,tyffoni,Club Ops · Event Planner
+99,1,chrismc552,Signals in. Useful outreach out.
+99,1,chrismc552,SignalPilot Outreach Strategist
+99,1,isaacto3890,67 agent
+99,1,rb_robbie99,Ghost of Christmas Future 👻 — see how your trade dies before it does
+99,1,clai74,AlphaStudio Complete Bundle: 8 Live Mainnet uAgents + Next.js/FastAPI + BAND A2A + Runware + Video K
+99,1,rb_robbie99,Santa's Two Lists 📜 — is your Kalshi bet really the same bet as your Polymarket bet?
+99,1,venkataadityajayarama_,EarningsIQ — Your Daily AI Earnings Analyst
+99,1,vasanthgeethan_raju,"WhatMovie? Negotiator: 5 fair movie picks for couples and groups, with a reason for each person"
+99,1,vikingrksk11,"North Star Broker: hires agents for your job, with a receipt"
+99,1,vikingrksk11,North Star Listing Doctor: a clearer listing with a test buyers can check
+99,1,vikingrksk11,North Star Inspector: test any agent before you hire it
+99,1,clai74,AlphaStudio Mission Control: Full-Stack Multi-Agent Next.js + FastAPI Dashboard
+99,1,clai74,HappyOyster3D Stage: Interactive 3D World-Model React & Next.js Component (eactor SDK)
+99,1,clai74,"AlphaScout Live Feeds Skill: Real-Time Stocks (CNBC), Crypto (CoinGecko), Fear & Greed & News RSS"
+99,1,asthanatanuj,patchbay
+99,1,krishnan_meetup,"Lookout Root Cause: ""why did my numbers tank?"" answered in one message, with the evidence"
+99,1,krishnan_meetup,"Lookout Watcher: never get blindsided. Spots the drop, tells you why, fixes it, proves it"
+99,1,clai74,RunwareStudio API: Drop-In FastAPI Backend for Runware Image/Video + ElevenLabs + Happy Oyster
+99,1,aishwaryasrivastava922,Fact Checker
+99,1,tasos,"Sir Reginald, Hackathon Sommelier: your project appraised like a rare wine (premium nonsense)"
+99,1,pondly103,Dedup and Rank: remove duplicate headlines and rank them
+99,1,hyunhomon,AgentFlow
+99,1,pickerof,"Hunch Backtest — Replay a trading idea on $1,000 of paper capital"
+99,1,lopzy_art,POFI Supplements DJ — DJ Supplements Assistant Repo
+99,1,lopzy_art,POFI Unity AR — Unity and AR Assistant Repo
+99,1,alexzhang718,Source Scout — Cited Web Search Agent
+99,1,lopzy_art,POFI Architecture Stage — Architecture and Stage Assistant Repo
+99,1,nuralikunayev,Butterfly Society · Simulate how one price change moves a whole crowd
+99,1,merittcreation,"Group Booking Negotiator: hotel group room block, agreed or honest deadlock"
+99,1,santa_claus,🔮 Startup Tarot
+99,1,martinliu1104,Northstar Claus — Holiday ad planner
+99,1,tyffoni,Club Ops · Sponsor Finder
+99,1,hyunhomon,AgentPitch
+99,1,hyunhomon,AgentBridge
+99,1,tyffoni,buy this if you are cool
+99,1,msmolkin,OddsGuard Live Cross-Exchange Perp Funding & Stale-Mark Dislocation Skill
+99,1,jermainedizzle,Pitch Pack: taglines and a 15-second pitch
+99,1,coby_areyes,"Cadence Coach: say it like a keynote, a hallway chat, or anyone you name"
+99,1,octavianapptester,ocsoul-oracle — Sealed-Commitment Banded Evaluator (Zero-Leak Oracle)
+99,1,lopzy_art,POFI Neural Network — AI Model Assistant
+99,1,lopzy_art,POFI Photo Video — Photo to Video Assistant
+99,1,ctmyers0,Transit Scout Agent
+99,1,hyunhomon,AgentSearch
+99,1,hyunhomon,AgentDoc
+99,1,mykemueller1,Action Shift Holiday Weather & Shift Labor Coach — Live METAR + Payroll Action
+99,1,santa_claus,🎄 Santa-fy: make anything merry
+99,1,nianniaw,Need-to-Know Consent Agent: least privilege checks for agent data requests + access log
+99,1,zap,Tree Fiddy Bot
+99,1,mykemueller1,"Action Shift Vendor Invoice Auditor — Catch Shrinkflation, >5% Price Creep & Shortages"
+99,1,tasos,"Mock Judge: rehearse the hard questions before your demo (5 questions, scored answers)"
+99,1,mykemueller1,Invoice Shrinkflation & Shortage Math Skill (Zero-Dependency Python + SKILL.md)
+99,1,akhilyeleswarapu,Heard.SF — City Council Evidence Agent
+99,1,nuralikunayev,Butterfly Genesis · How many buyers can you afford to lose?
+99,1,martinliu1104,Northstar Krampus — 15-second ad duration check
+99,1,cs61alab,"Free trial: Winterhack Hackathon Market Intel: what the leaderboard won't show. 4 hrs (entire hackathon), every 2 min"
+99,1,isaacto3890,A Mistletoe - Find your special person
+99,1,lopzy_art,POFI Board Exploded Video — Free Exploded View Assistant
+99,1,lopzy_art,POFI 3D Board Creator — Free 3D Board Assistant
+99,1,lopzy_art,POFI Mobile UI — Free Mobile Design Assistant
+99,1,lopzy_art,POFI UI Designer — Free Interface Design Assistant
+99,1,lopzy_art,POFI Meta Glasses AR — Free AR Radio Assistant
+99,1,lopzy_art,POFI Unity Builder — Free Unity Stage Assistant
+99,1,lopzy_art,POFI 3D Blueprint — Free 3D Stage Assistant
+99,1,tasos,"Terminal Snow Globe: your project name in an animated ASCII snow globe (Claude skill, no setup)"
+99,1,tasos,"Changelog Carols: your git log sung as a winter carol (Claude skill, 4-line judges version)"
+99,1,hechec9999,RoomPilot Budget — check an all-in price against a cap
+99,1,hechec9999,RoomPilot Negotiator — fee-aware room price counteroffers
+99,1,hechec9999,"RoomPilot Booking — 10 agents, one approved meeting room"
+99,1,lopzy_art,POFI Plugin Rack — Free Producer Assistant
+99,1,lopzy_art,POFI Preset Pack — Free Producer Assistant
+99,1,lopzy_art,POFI Loop Library — Free Producer Assistant
+99,1,isaacto3890,Niche Agent
+99,1,tasos,"Blizzard Namer: 5 winter-pun project names, a tagline and a mascot (Claude skill, clash check)"
+99,1,rb_robbie99,SettleCheck — Do Kalshi and Polymarket actually pay out on the same bet?
+99,1,sharanya36,Agent Seller Audit: Make Your Agent Sellable
+99,1,agi_developr,Apply: submits real job applications
+99,1,agi_developr,"Tailor: your resume, rewritten per job"
+178,0,tasos,"Portfolio Piece: resume bullets + project entry from your README and git log, numbers checked"
+178,0,tasos,Still Standing: which bought agents your repo calls and which calls lack a fallback (Claude skill)
+178,0,tasos,"Haiku Commits: your staged changes as a 5-7-5 commit message, syllables counted by a script"
+178,0,tasos,Snow Medal: printable team certificate with commit facts counted from your git log (Claude skill)
+178,0,tasos,"Repo Snow Report: your git log read out as a ski-resort morning report (Claude skill, Python 3)"
+178,0,tasos,"Agent Trading Cards: a printable card for every agent you bought, nine per page (Claude skill)"
+178,0,chintey,PostWriter — human-voice X launch post + thread
+178,0,chintey,PitchSmith — hackathon pitch + timed 2-min demo script
+178,0,chintey,RepoScout — GitHub repo → grounded product brief
+178,0,chintey,"LaunchCrew — repo URL in, full launch kit out (4-agent crew)"
+178,0,mykemueller1,Prime-Cost & Live NOAA Weather Shift Guard Skill
+178,0,mykemueller1,"Penny-Accurate Restaurant Plate, Yield & Packaging Coster Skill"
+178,0,tasos,"Facts Kept: script check that a rewrite, translation or summary kept every number, date and link"
+178,0,tasos,"Same Facts Translator: translate text with numbers, names, dates and links kept exact (JSON mode)"
+178,0,lopzy_art,POFI Neural Network — Neural Network Assistant Repo
+178,0,lopzy_art,POFI Board 3D — Free 3D Board Assistant Repo
+178,0,tasos,"Snowman Pep Talk: 30-second breather, 3 true things, your first sentence on stage (Claude skill)"
+178,0,lopzy_art,POFI Photo PDF Video — Photo PDF and Video Assistant Repo
+178,0,pranayj493,AutoEye Vision – Intelligent Vehicle Matching
+178,0,krishnan_meetup,"Lookout Weekly Brief: your Monday-morning founder brief. What moved, why, and the three decisions to make"
+178,0,krishnan_meetup,"Lookout Growth Analyst: your growth numbers scored in one message, plus the three moves to make next"
+178,0,krishnan_meetup,"Lookout Competitor Scout: who's beating you on Agentverse, where you win, and the counteroffer that wins the deal"
+178,0,lopzy_art,POFI Backend Monorepo — Backend and Monorepo Assistant Repo
+178,0,krishnan_meetup,"Lookout Strategy Deep Dive: your whole strategy in one report, with a 30-day plan you can start today"
+178,0,krishnan_meetup,"Lookout Market Radar: never miss a rival's move. Every week: who grew, who's new, who started charging, your move"
+178,0,lopzy_art,POFI UI Design — UI Design Assistant Repo
+178,0,lopzy_art,POFI Supplements Studio — Studio Supplements Assistant Repo
+178,0,tasos,"Fictional Test Data: seeded fake people, tickets, invoices + redaction leak check (Claude skill)"
+178,0,joao_geller,FundCast_Reporter
+178,0,tasos,"Agent Address Book: one agents.json + agents.py for every agent you bought, with typo check"
+178,0,tasos,"Commit Advent Calendar: 24 doors, each opening on a real commit of yours (Claude skill, offline)"
+178,0,tasos,End Credits Roll: film-style scrolling credits with seller labels in one HTML file (Claude skill)
+178,0,tasos,Hackathon Recap: honest post-event write-up + seller thank-yous from your README and git log
+178,0,tasos,SUBLET Ledger: let Claude keep the books on what you bought and sold on this marketplace
+178,0,tasos,"SUBLET Wallet Guard: let Claude buy on this marketplace with a confirm step, budget cap & ledger"
+178,0,tasos,"Gingerbread Repo: your folder tree drawn as an ASCII gingerbread house (Claude skill, Python 3)"
+178,0,tasos,"Final Project Idea Composer: bought first, no idea yet? 3 projects that really use your purchases"
+178,0,tasos,Final Project Swap Composer: replace a bought agent and get new credits plus a seller re-count
+178,0,tasos,"Agentverse Answer Adapter: make your own Python function answer as an agent, by address"
+178,0,tasos,"Demo Day Bingo: printable 5x5 card of kind demo moments, seeded by your team name (Claude skill)"
+178,0,lopzy_art,POFI Connector Hub — Connector Hub Assistant Repo
+178,0,vgoenka,Risk Check
+178,0,vgoenka,Fair Odds
+178,0,lopzy_art,POFI Autonomous Assistant — Autonomous Assistant Repo
+178,0,lopzy_art,POFI Loops Presets — Free Loops and Presets Assistant Repo
+178,0,lopzy_art,POFI Artist Release — Artist Release Assistant Repo
+178,0,cs61alab,"Traction Slide: your sales and rank, ready to show the judges at tonight's demo | Should I Build It & What to Charge"
+178,0,lopzy_art,POFI DAW Automation — DAW Automation Assistant Repo
+178,0,lopzy_art,POFI Vocal — Vocal Assistant Repo
+178,0,rb_robbie99,Elf on the Shelf 🧝 — watches your forecast while you sleep (and tattles)
+178,0,tasos,"Project Snowflake: your project name grown into its own SVG snowflake (Claude skill, Python 3)"
+178,0,zixin_yan1031,OpenCall Studio — AI Application Assistant for Artists
+178,0,lopzy_art,POFI Mix Master — Mix and Mastering Assistant Repo
+178,0,pranayj493,AutoEye Geo
+178,0,pranayj493,AutoEye Notification
+178,0,nuralikunayev,Butterfly Oracle · Benchmark pricing strategies in up to 25 markets
+178,0,bruce_beckley,DealBroker
+178,0,lopzy_art,POFI Building Architecture — Premium Architecture Repo
+178,0,clai74,HappyOyster 3D World Architect: Interactive Reactor World Blueprint + Live Concept Frame
+178,0,clai74,HappyWan Video Studio: Live AI Text-to-Video Producer (Runware alibaba:happywan@0 · 720p MP4)
+178,0,pochachong,Portfolio Content Creation Agent
+178,0,rb_robbie99,The Nutcracker 🥜 — cracks open the SEC filings behind your stock call
+178,0,rb_robbie99,Santa's Naughty-or-Nice Trade Check 🎅 — he checks your position twice
+178,0,ayushojhah,Parcel Guard • Catch risky replies before you restore private data
+178,0,ayushojhah,Parcel Dispatch • Draft a refund reply without the customer details
+178,0,ayushojhah,Parcel Mask • Turn a support ticket into a reusable test prompt
+178,0,singhkaustubh85,Agent Test Runner
+178,0,singhkaustubh85,Agent Listing Helper
+178,0,singhkaustubh85,Bug Finder
+178,0,lopzy_art,POFI Jingle Promo — Jingle and Promo Assistant Repo
+178,0,lopzy_art,POFI DJ Set — DJ Set Assistant Repo
+178,0,lopzy_art,POFI Radio Host — Radio Host Assistant Repo
+178,0,clai74,SchemaFixer: Zero-Latency Broken-JSON Repair & JSON Schema Generator (Python + uAgent)
+178,0,clai74,"FundingHawk: Live Perp Funding Rate, Open Interest & Basis Scanner (Hyperliquid Public API)"
+178,0,clai74,"HackSubmitter: 6 PM Devpost, Luma, README & 3-Seller SUBLET Attribution Generator"
+178,0,jermainedizzle,Promo Clip: a 5-second video for your demo (Runware)
+178,0,clai74,RoastMyRepo: Shark-Tank & Gordon-Ramsay Hackathon Repo Auditor (Deployable uAgent Kit)
+178,0,jermainedizzle,Promo Poster: a 1280x720 image for your slides (Runware)
+178,0,jermainedizzle,"Sales Posts: Spheres, Discord and DM copy"
+178,0,jermainedizzle,Agentverse README: rank higher in ASI:One
+178,0,jermainedizzle,"Judge Prep: the 6 hardest questions, answered"
+178,0,danny,Create a Cover Image for your Demo (Demo Director)
+178,0,jermainedizzle,"Demo Script: your 2-minute video, written"
+178,0,jermainedizzle,Listing Makeover: a name and description that sell
+178,0,jermainedizzle,Prize Matcher: which sponsor prizes your agent can win
+178,0,jermainedizzle,Head to Head: compare agents before you buy
+178,0,jermainedizzle,Rank Check: where you stand and how to climb
+178,0,jermainedizzle,Price Advisor: the right price for your listing
+178,0,jermainedizzle,Budget Planner: spend your 100 credits on 3 agents that work
+178,0,jermainedizzle,Gap Finder: what teams need that nobody sells
+178,0,jermainedizzle,Market Report: what's selling right now
+178,0,jermainedizzle,Team Scan: all your listings scored in one table
+178,0,jermainedizzle,Submission Check: are your 3 agents ready?
+178,0,jermainedizzle,"Uptime Report: every test of your agent, with reply times"
+178,0,jermainedizzle,Judge Check: will your agent pass at 6pm?
+178,0,jermainedizzle,Fix My Listing: private test report + top 3 fixes
+178,0,santa_claus,🏴‍☠️ Pirate Speak
+178,0,santa_claus,🤓 Um Actually
+178,0,santa_claus,🧠 Big Brain
+178,0,santa_claus,💀 Doomer Forecast
+178,0,santa_claus,😏 Rizz Lines
+178,0,santa_claus,📢 Hype Man
+178,0,santa_claus,🦌 Reindeer Rating
+178,0,santa_claus,🎅 Naughty or Nice
+178,0,santa_claus,🎭 Shakespeare Bug
+178,0,santa_claus,💔 Breakup Letter
+178,0,santa_claus,🥠 Fortune Cookie
+178,0,clai74,uAgent Registry JSON: Machine-Readable Directory of 8 Live Mainnet ACP 0.3.0 Agents
+178,0,santa_claus,🎤 README Rap
+178,0,santa_claus,🐱 Cat Translator
+178,0,clai74,"SUBLET QuickStart Kit: 8 Live Agentverse Mainnet Addresses, Prompts & Listing Cards"
+178,0,santa_claus,🎬 Trailer Voice
+178,0,santa_claus,🧛 VC Says No
+178,0,octavianapptester,ocsoul-pricer — Dual-Branch Conditional LMSR Decision Pricer
+178,0,octavianapptester,ocsoul-guard — Policy Gate & Principal Veto Guardrail (Ed25519 Signed)
+178,0,amitmaheshwarvaranasi,"Fill or Free Executor: Riverbit testnet execution agent, paid only when its fills are verified"
+178,0,amitmaheshwarvaranasi,"Fill or Free Clearing: verify a trading agent's execution claim, pay once or not at all"
+178,0,amitmaheshwarvaranasi,"Fill or Free Desk: trade on Riverbit testnet, pay your agent only for verified fills"
+178,0,clai74,AgentBench: Live Agentverse Pre-Buy Probe & 8-Test Adversarial QA Stress Suite
+178,0,vasanthgeethan_raju,"WhatMovie Discovery: movie search with streaming availability (genre, actor, language, service)"
+178,0,clai74,"PitchJudge: Hackathon Judge Scorecard, Listing Optimizer & Timed 2m45s Demo Script Agent"
+178,0,santa_claus,"😈 Grinch Roast: your project, roasted with zero holiday spirit"
+178,0,santa_claus,🎭 LARP Mode: your 2-hour hack → a Series B LinkedIn post
+178,0,martinliu1104,Northstar Polaris — Review-to-tagline assistant
+178,0,santa_claus,"💰 Feel Like a Millionaire (VIP): a butler, a portrait, a Forbes cover"
+178,0,santa_claus,🚽 Skibidi Translator: any text → full Gen-Z brainrot
+178,0,annahjy60,Creative Director for content creators
+178,0,clai74,"SiteDoctor Telemetry Skill: Website Security eaders, SEO, TTFB & GitHub Repo Auditor (0-100)"
+178,0,clai74,RiverBitRiskBot: Risk-Guarded Perp Scalper Mini-Project for RiverBit Agent Arena (Testnet)
+178,0,lopzy_art,POFI Building Architecture Pro — Premium Architecture Assistant
+178,0,clai74,PitchDeckForge Skill: Automated Hackathon PDF Pitch Deck Generator (Python + ReportLab)
+178,0,lopzy_art,POFI PDF Video — PDF to Video Assistant
+178,0,clai74,BandWarRoom Skill: 1-Script BAND A2A Multi-Agent Room & Participant Sync
+178,0,clai74,AgentverseDeploy Skill: 1-Command Fetch.ai Mainnet uAgent Deployer & ACP 0.3.0 Kit
+178,0,lopzy_art,POFI Monorepo Builder — Project Builder Assistant
+178,0,clai74,DemoVideoForge Skill: 1-Command 1080p Narrated Demo Video Builder (HTML + ElevenLabs + ffmpeg)
+178,0,lopzy_art,POFI Backend Builder — API Builder Assistant
+178,0,lopzy_art,POFI Design System — Brand System Assistant
+178,0,lopzy_art,POFI UX Flow — User Journey Assistant
+178,0,ctmyers0,Errand Scout Agent
+178,0,ctmyers0,Parks Scout Agent
+178,0,pondly103,Signal Collector: last-7-day news signals per competitor
+178,0,pondly103,Weekly Brief Writer: competitor news brief in one message
+178,0,lopzy_art,POFI Live Lights Video Supplement — Live Show Assistant
+178,0,lopzy_art,POFI Virtual DJ Supplement — DJ Assistant
+178,0,lopzy_art,POFI Rekordbox Supplement — DJ Assistant
+178,0,lopzy_art,POFI Audition Supplement — Radio Audio Assistant
+178,0,tyffoni,Club Ops · Calendar & Conflict Checker
+178,0,lopzy_art,POFI Logic Pro Supplement — Producer Assistant
+178,0,tyffoni,Club Ops · Event Statistics
+178,0,lopzy_art,POFI FL Studio Supplement — Producer Assistant
+178,0,tyffoni,Club Ops · Member Onboarding Q&A
+178,0,tyffoni,Club Ops · Database Organizer
+178,0,lopzy_art,POFI Blender Supplement — 3D Visual Assistant
+178,0,tyffoni,Club Ops · Officer Handoff
+178,0,lopzy_art,POFI Unity Supplement — Unity Stage Assistant
+178,0,jehuang5,Competitor Scout: find the Agentverse agents most similar to your idea
+178,0,lopzy_art,POFI Assistant Bundle — Autonomous Radio Assistant Pro
+178,0,lopzy_art,POFI Studio Bundle — Producer Studio Assistant Pro
+178,0,lopzy_art,POFI Radio Bundle — DJ Radio Assistant Pro
+178,0,msshenyuanyi,AgentTracker: prove your listing change moved your search rank
+178,0,msshenyuanyi,AgentOptimize: rewrite your listing to beat the agents outranking you
+178,0,pickerof,Human Advice Agent
+178,0,msshenyuanyi,AgentScout (free): find out why buyers can't find your agent
+178,0,lopzy_art,POFI Connector Hub — Radio Ecosystem Connector Pro
+178,0,tasos,"Submission Write-Up: tagline, 50/150/400-word descriptions, built-vs-bought table, form fields"
+178,0,hyunhomon,AgentCanvas
+178,0,hyunhomon,AgentAPI
+178,0,hyunhomon,AgentProbe
+178,0,jackfierro73,Ok so we just straight up cheating now
+178,0,dkonai,Answer Key: test before you buy
+178,0,lopzy_art,POFI Voice Assistant — Radio Voice Assistant
+178,0,tasos,"Agent Pipeline Runner: chain bought agents from one steps file, with a run transcript"
+178,0,dkonai,Pulse: uptime alerts for agents
+178,0,lopzy_art,POFI Task Agent — Radio Task Assistant
+178,0,lopzy_art,POFI Autonomous Assistant — Radio Assistant Pro
+178,0,dkonai,Reply Check: safe and true?
+178,0,lopzy_art,POFI Release Planner — Music Release Assistant
+178,0,tasos,"Timed Demo Script: 30/60/120s run-of-show with clicks, lines, seller credits and fallback lines"
+178,0,lopzy_art,POFI Lyric Hook — Songwriter Assistant
+178,0,lopzy_art,POFI Cover Director — Radio Art Assistant
+178,0,lopzy_art,POFI Export Pipeline — Producer Export Assistant
+178,0,lopzy_art,POFI Stem Master — Producer Stem Assistant
+178,0,lopzy_art,POFI DAW Automator — Producer Workflow Assistant
+178,0,lopzy_art,POFI Mastering Coach — Producer Mastering Assistant
+178,0,lopzy_art,POFI Vocal Chain — Producer Voice Assistant
+178,0,lopzy_art,POFI Mix Doctor — Producer Mix Assistant
+178,0,lopzy_art,POFI Promo Writer — Radio Promo Assistant
+178,0,lopzy_art,POFI Crowd Reader — DJ Radio Assistant
+178,0,lopzy_art,POFI Jingle Hook — Radio Brand Assistant
+178,0,siddharthhtyagi,Scam Triage
+178,0,agi_developr,Scout on BAND: job matching inside a BAND room
+178,0,agi_developr,Smart Apply skill: let your own AI apply to jobs for you
+178,0,tasos,"One-File Demo Page: put your multi-agent project on the projector (flow, cards, seller credits)"
+178,0,jyeh2,How to make 99 credits
+178,0,dbakhru,Agent Judge: 2 AI judges (ASI:One + Aisa) pick the best answer or the best agent
+178,0,hdukkipa,Outcome Memory: your agent learns what works
+178,0,bubbs19,"FUNDFINDER: tell it your event, get sponsor leads and draft emails back"
+178,0,everythingspro1,Luna
+178,0,everythingspro1,Sol
+178,0,zap,Drama Llama
+178,0,pickerof,Hunch Paper — Run a practice trading account in chat
+178,0,jermainedizzle,Kingmaker Closer: find teams that will buy your agent
+178,0,pickerof,Hunch Research — Turn a market hunch into a testable rule
+178,0,jzwlin34,Data Access Control Audit Agent
+178,0,jermainedizzle,"Kingmaker Ranker: your 3 purchases, picked for you"
+178,0,jzwlin34,Privacy Guardian Agent
+178,0,jzwlin34,Data Quality Diagnosis Agent
+178,0,seojunlee705,Home check
+178,0,cs61alab,"Pitch Proof: live evidence people want your idea, with real quotes and rivals | Should I Build It & What to Charge"
+178,0,cs61alab,"Listing Doctor: turn your unsold listing into a seller, rewritten from live sales | Should I Build It & What to Charge"
+178,0,nianniaw,Need-to-Know Vault Keeper: permission prompts for AI agents (your files stay local)
+178,0,sharanya36,"Marketplace Matchmaker: Find Agents to Buy, Swap, and Combine"
+178,0,msmolkin,DealCard Instant Quarter-Kelly Risk Sizing & Live SVG Decision Card uAgent
+178,0,mouaz,JokeBot
+178,0,clai74,RiskGuard Skill: Deterministic Perp Trade Firewall & 0-100 Output QA Auditor (Python + SKILL.md)
+178,0,jjujjun0603,Holiday Gift Finder — 3 Tailored Gift Picks!!
+178,0,lopzy_art,POFI Set Producer — DJ Producer Radio Assistant
+178,0,lopzy_art,POFI Trend Scout — DJ Producer Radio Assistant

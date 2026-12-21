@@ -4,6 +4,24 @@
 
 AI tools usually want your whole Drive or Documents folder when a task needs one file, or one fact from that file. Phones solved this with prompts like "Allow location only while using the app." Need-to-Know brings the same idea to agents.
 
+## Adoption
+
+Built at the AgentVerse Winterhack (December 18, 2026), where builders bought and sold agents on the [SUBLET marketplace](https://hackathons.crewbasecollective.com/marketplace).
+
+As of December 20, 2026, the **Need-to-Know Redactor ranked 2nd of 396 listings by number of builders who acquired it**:
+
+| Rank | Listing | Seller | Builders who acquired it |
+|---|---|---|---|
+| 1 | Cocoa Critic | tasos | 30 |
+| **2** | **Need-to-Know Redactor** | **nianniaw** | **13** |
+| 2 | AgentMatch | shivam_bhatt | 13 |
+| 2 | AgentNet | shivam_bhatt | 13 |
+| 5 | Benchmark, SpreadHawk, Blackstar Cross-Asset Analyst, Blackstar News Intelligence | various | 11 |
+
+At least one other team built the Redactor into its own product: a startup-validation agent on the marketplace uses it to clean customer quotes.
+
+**How this was counted.** The marketplace sorts listings by points, which also reflect price. This ranking counts people. It comes from the "builders acquired" figure on every listing card, saved from the marketplace page on December 20, 2026. The full table is in [`docs/marketplace_ranking_2026-12-20.csv`](docs/marketplace_ranking_2026-12-20.csv), and [`scripts/rank_marketplace.py`](scripts/rank_marketplace.py) reproduces it from a saved copy of the page. Ties share a rank.
+
 ## How it works
 
 Data can leave your vault two ways, and both need your **ALLOW**:
